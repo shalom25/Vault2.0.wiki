@@ -30,9 +30,9 @@ If 1 or more fail → fix what it says before opening a ticket.
 
 | Channel | URL | Response Time |
 |---|---|---|
-| 🟢 **Discord** (recommended) | https://discord.gg/tu-invitacion-vault | 24–72h |
-| 🟡 **Modrinth Issues** | https://modrinth.com/plugin/rj9SgaYL/issues | 3–7 days |
-| 🔴 **GitHub Issues** | https://github.com/tuorg/Vault/issues | Technical bug reports |
+| 🟢 **Discord** (recommended) | https://discord.com/invite/SfKvR4CbUj | 24–72h |
+| 🟡 **Modrinth Issues** | https://modrinth.com/plugin/vault-2.0-economy-plugins | 3–7 days |
+| 🔴 **GitHub Issues** | https://github.com/shalom25/Vault2.0 | Technical bug reports |
 
 ### Which Channel to Use?
 
