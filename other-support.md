@@ -4,26 +4,6 @@
 
 ## Before Reporting a Bug
 
-1. Run `/vault verify` – all **9 checks** must pass ✓.
-2. Read the **[Troubleshooting](/other/troubleshooting)** guide – 80% of cases are covered there.
-3. Make sure you're using the **latest version** from Modrinth (ID `rj9SgaYL`).
-4. Update dependencies: LuckPerms, PlaceholderAPI, SkinsRestorer to their stable builds.
-5. Run `/vault debug pastebin` and save the link.
-
-```
-/vault verify
----
-✓ 1/9: Vault 2.1.0 loaded (build.abc123)
-✓ 2/9: MySQL storage active
-✓ 3/9: HMAC secret configured (not default)
-✓ 4/9: 11 languages loaded (0 missing keys)
-✓ 5/9: SimpleEconomy provider OK
-✓ 6/9: PlaceholderAPI hooks OK (25/25)
-✓ 7/9: SkinsRestorer (optional) connected
-✓ 8/9: LuckPerms vault.* permissions loaded
-✓ 9/9: Modrinth Updater reachable
-```
-
 If 1 or more fail → fix what it says before opening a ticket.
 
 ## Official Channels
