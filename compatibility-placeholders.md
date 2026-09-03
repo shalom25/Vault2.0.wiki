@@ -2,7 +2,7 @@
 
 # 🎭 PlaceholderAPI
 
-Vault 2.1.0 integrates two PlaceholderAPI expansions: **Vault2PlaceholderExpansion** and **VaultPlaceholderExpansion**, with over 25 placeholders for balance, player leaderboards, and currency symbols.
+Vault 2.0 integrates two PlaceholderAPI expansions: **Vault2PlaceholderExpansion** and **VaultPlaceholderExpansion**, with over 25 placeholders for balance, player leaderboards, and currency symbols.
 
 ## Registered Placeholders
 
