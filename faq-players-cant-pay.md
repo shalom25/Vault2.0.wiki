@@ -1,9 +1,6 @@
 ---
-title: Players Cannot Pay
-description: Step-by-step diagnosis of why /pay does not work: permissions, limits, offline player, insufficient balance, chat mode cancel.
----
 
-# FAQ: Players Cannot Pay (`/pay`)
+# 🚫 FAQ: Players Cannot Pay (`/pay`)
 
 ## 1. `pay.no_permission` when typing `/pay`
 
