@@ -1,6 +1,6 @@
 ---
 
-# Bank (`/vault bank`)
+# Bank (`/vault bank menu`)
 
 The bank introduces a **second independent balance** per player (stored in `bank_balances.yml`) separate from the wallet. Players can deposit funds to generate interest or withdraw them when needed.
 
