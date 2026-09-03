@@ -1,7 +1,4 @@
 ---
-title: Updater
-description: Configure the Vault 2.1.0 update checker that queries Modrinth (ID rj9SgaYL), and the manual /vault update command.
----
 
 # Updater (Modrinth)
 
