@@ -1,9 +1,6 @@
 ---
-title: Per-World Balances
-description: Independent per-world balances using separate_worlds and MySQL vault_world_balances table. Compatibility with Vault legacy API.
----
 
-# Per-World Balances
+# 🗺️ Per-World Balances
 
 By default Vault 2.x uses a **global balance** per player across all worlds. If you need isolated economies (e.g.: a SkyBlock server with separate resource world and islands world), enable per-world separation.
 
