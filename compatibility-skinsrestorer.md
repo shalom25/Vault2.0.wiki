@@ -2,7 +2,7 @@
 
 # 👤 SkinsRestorer
 
-Vault 2.1.0 natively integrates with SkinsRestorer to render player heads with their real skin in the /pay GUI menu.
+Vault 2.0 natively integrates with SkinsRestorer to render player heads with their real skin in the /pay GUI menu.
 
 ## Features
 
