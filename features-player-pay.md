@@ -1,7 +1,4 @@
 ---
-title: Player-to-Player Payments (/pay)
-description: Direct payment system between players with interactive GUI menu, configurable limits, offline payments, and charge requests.
----
 
 # Player-to-Player Payments (`/pay`)
 
