@@ -1,4 +1,3 @@
-webhooks and 11 languages. Does not require external Vault.jar.
 ---
 
 # 🏦 Vault Economy v2.1.0
