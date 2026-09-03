@@ -1,7 +1,4 @@
 ---
-title: Permissions
-description: Complete permissions table from Vault v2.1.0 plugin.yml: vault.balance, vault.pay (bypass_min/max), vault.eco.* (give/take/set/reset/top), vault.top, vault.loan, vault.withdraw/redeem/history, vault.offlinepay.* and vault.admin — children hierarchy, defaults, description.
----
 
 # 🔐 Permissions Reference (v2.1.0)
 
