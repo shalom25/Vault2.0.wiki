@@ -1,9 +1,6 @@
 ---
-title: PlaceholderAPI
-description: Complete list of PlaceholderAPI placeholders supported by Vault 2.1.0, including balance, baltop, currency, and dynamic placeholders.
----
 
-# PlaceholderAPI
+# 🎭 PlaceholderAPI
 
 Vault 2.1.0 integrates two PlaceholderAPI expansions: **Vault2PlaceholderExpansion** and **VaultPlaceholderExpansion**, with over 25 placeholders for balance, player leaderboards, and currency symbols.
 
