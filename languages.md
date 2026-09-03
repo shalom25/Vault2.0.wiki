@@ -1,9 +1,6 @@
 ---
-title: Languages / i18n
-description: 11 official supported languages in Vault v2.1.0 (en, es, pt, de, fr, nl, pl, ru, hi, zh_CN, zh_TW). How to change `config.language`, structure of messages_xx.yml and custom translation.
----
 
-# 🌍 Languages / i18n (v2.1.0)
+# 🌍 Languages
 
 Vault v2.1.0 ships with 11 official translation files inside `plugins/Vault/messages/`. The active language is controlled by a single key in `config.yml`.
 
