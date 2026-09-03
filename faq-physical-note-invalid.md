@@ -1,9 +1,6 @@
 ---
-title: Physical Note "invalid" / Cannot Redeem
-description: Why a paper note says note.redeem.invalid. HMAC, PDC, secret.dat, multi-language lore, anti-dupe already_redeemed.
----
 
-# FAQ: Invalid Physical Note (`note.redeem.invalid`)
+# 🧾 FAQ: Invalid Physical Note (`note.redeem.invalid`)
 
 When **right-clicking** with a `PAPER` note the message `note.redeem.invalid` or `note.redeem.already_redeemed` appears. Here are the cases in order of probability.
 
