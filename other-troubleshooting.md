@@ -1,9 +1,6 @@
 ---
-title: Troubleshooting
-description: Step-by-step guide to resolve common issues in Vault 2.1.0: invalid notes, lost balances, uncashed offline payments, unrendered colors, and text stuck to the prefix.
----
 
-# Vault 2.1.0 Troubleshooting
+# 🩺 Vault 2.1.0 Troubleshooting
 
 Follow these steps in order to diagnose and resolve the most frequent errors.
 
