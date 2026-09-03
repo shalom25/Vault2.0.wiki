@@ -1,54 +1,54 @@
 ---
 title: Vault Economy v2.1.0
-description: Sistema de economía interno completo para Spigot/Paper — Bank System, Physical Notes, Multi-currency, MySQL, Loans, PlaceholderAPI, Discord webhooks y 11 idiomas. No requiere Vault.jar externo.
+description: Complete internal economy system for Spigot/Paper — Bank System, Physical Notes, Multi-currency, MySQL, Loans, PlaceholderAPI, Discord webhooks and 11 languages. Does not require external Vault.jar.
 ---
 
 # 🏦 Vault Economy v2.1.0
 
-> Internal Economy provider compatible con la API de Vault (net.milkbowl.vault.economy.Economy). No requiere `Vault.jar` externo: el plugin expone la propia API y sirve de backend a ShopGUIPlus, Jobs, AureliumSkills y cualquier plugin que dependa de Vault.
+> Internal Economy provider compatible with the Vault API (net.milkbowl.vault.economy.Economy). Does not require external `Vault.jar`: the plugin exposes its own API and serves as a backend for ShopGUIPlus, Jobs, AureliumSkills and any plugin that depends on Vault.
 
 ---
 
 ## ✨ Feature Cards
 
 ### 💼 Bank System
-Sistema de cuenta bancaria independiente (`bank_balance`) con **interés periódico configurable** e **impuesto progresivo** sobre saldos superiores a un umbral. Los jugadores pueden `deposit / withdraw / top` y ver su wallet, su banco y el total.
+Independent bank account system (`bank_balance`) with **configurable periodic interest** and **progressive tax** on balances above a threshold. Players can `deposit / withdraw / top` and view their wallet, bank and total.
 
 ### 🧾 Physical Notes
-Retira dinero de tu balance en forma de **ítems físicos** (`/vault withdraw <amount>`) y canjéalos haciendo clic derecho. Anti-duplicación integrada con ventana de gracia, logging JSON diario y UUID por nota.
+Withdraw money from your balance in the form of **physical items** (`/vault withdraw <amount>`) and redeem them by right-clicking. Built-in anti-duplication with grace period, daily JSON logging and UUID per note.
 
 ### 💎 Multi-currency
-Define monedas secundarias (ej. `gems`) con su propio `symbol`, `position`, `locale` y `abbreviate`. La moneda `default` es la que expone la API legacy de Vault para compatibilidad con plugins de terceros.
+Define secondary currencies (e.g. `gems`) with their own `symbol`, `position`, `locale` and `abbreviate`. The `default` currency is the one exposed by the legacy Vault API for compatibility with third-party plugins.
 
 ---
 
 ## 🚀 Feature List
 
-| Área | Feature | Descripción |
+| Area | Feature | Description |
 | :--- | :--- | :--- |
-| 🌍 Idiomas | **11 idiomas oficiales** | `en`, `es`, `pt`, `de`, `fr`, `nl`, `pl`, `ru`, `hi`, `zh_CN`, `zh_TW` |
-| 🔌 PlaceholderAPI | Placeholders integrados | `%vault_balance_formatted%`, `%vault_top_name_n%`, `%vault_ecobalanceXdp%` y más — auto-registro cuando PAPI está presente |
-| 👤 SkinsRestorer | Player heads en menús | `/pay` muestra las cabezas de los jugadores online; usa SkinsRestorer para resolución offline |
-| 🗄️ Storage | **YAML + MySQL** | `balances.yml` por defecto; conmutación a MySQL via HikariCP (`storage.use_mysql: true`) |
-| 🪝 Discord | Webhook notifier | Notifica transacciones ≥ `discord.threshold_amount`, además de eventos anti-dupe y errores críticos |
-| 💰 Loans | Préstamos a plazos | Sistema de préstamos con cuotas, interés, `max_missed_payments` y `defaulted_effects` (SLOW, SLOW_DIGGING, etc.) |
-| 📊 Top cache | `top.refresh_seconds` | Caché async del top de jugadores para no recalcular en cada `/vaultop` |
-| 🧾 Transactions | Log completo | DAO dual (`FileTxDAO` + `MySqlTxDAO`), `DailyJsonLogWriter` y GUI de historial (`/vault history`) |
-| 🌍 Worlds | `separate_worlds` | Balances separados por mundo (ej. `world_nether`, `minas`) manteniendo API legacy global |
-| 📥 Import | EssentialsX | `import.essentials.enabled` importa saldos de Essentials (`/bal` → Vault) sin sobrescribir por defecto |
-| ⚙️ Admin GUI | Config editor | `/vault` abre un menú para editar `currency.*`, `pay_limits`, `loans.*` sin tocar YAML |
+| 🌍 Languages | **11 official languages** | `en`, `es`, `pt`, `de`, `fr`, `nl`, `pl`, `ru`, `hi`, `zh_CN`, `zh_TW` |
+| 🔌 PlaceholderAPI | Built-in placeholders | `%vault_balance_formatted%`, `%vault_top_name_n%`, `%vault_ecobalanceXdp%` and more — auto-registered when PAPI is present |
+| 👤 SkinsRestorer | Player heads in menus | `/pay` shows online player heads; uses SkinsRestorer for offline resolution |
+| 🗄️ Storage | **YAML + MySQL** | `balances.yml` by default; switch to MySQL via HikariCP (`storage.use_mysql: true`) |
+| 🪝 Discord | Webhook notifier | Notifies transactions ≥ `discord.threshold_amount`, plus anti-dupe events and critical errors |
+| 💰 Loans | Installment loans | Loan system with installments, interest, `max_missed_payments` and `defaulted_effects` (SLOW, SLOW_DIGGING, etc.) |
+| 📊 Top cache | `top.refresh_seconds` | Async cache of the player leaderboard to avoid recalculating on every `/vaultop` |
+| 🧾 Transactions | Full log | Dual DAO (`FileTxDAO` + `MySqlTxDAO`), `DailyJsonLogWriter` and history GUI (`/vault history`) |
+| 🌍 Worlds | `separate_worlds` | Per-world separate balances (e.g. `world_nether`, `mines`) while maintaining the global legacy API |
+| 📥 Import | EssentialsX | `import.essentials.enabled` imports balances from Essentials (`/bal` → Vault) without overwriting by default |
+| ⚙️ Admin GUI | Config editor | `/vault` opens a menu to edit `currency.*`, `pay_limits`, `loans.*` without touching YAML |
 
 ---
 
-## 📦 Comandos rápidos
+## 📦 Quick Commands
 
 ```
-/balance          → Tu balance actual (alias: /bal, /dinero)
-/pay <p> <amt>    → Enviar dinero online (alias: /pagar)
-/vault bank menu  → Abrir GUI del banco (deposit/withdraw/top)
-/vault withdraw X → Retirar X en nota física
-/vault loan       → Abrir menú de préstamos
-/vaultop          → Top jugadores (alias del antiguo /balancetop)
+/balance          → Your current balance (alias: /bal, /money)
+/pay <p> <amt>    → Send money to online player (alias: /send)
+/vault bank menu  → Open bank GUI (deposit/withdraw/top)
+/vault withdraw X → Withdraw X as a physical note
+/vault loan       → Open loans menu
+/vaultop          → Top players (alias of the old /balancetop)
 ```
 
-Siguiente: [Primera instalación →](/wiki/first-install)
+Next: [First Install →](/wiki/first-install)

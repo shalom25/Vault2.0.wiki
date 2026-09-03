@@ -1,59 +1,59 @@
 ---
-title: Pago entre jugadores (/pay)
-description: Sistema de pagos directos entre jugadores con menú GUI interactivo, límites configurables, pagos offline y cobros (charge requests).
+title: Player-to-Player Payments (/pay)
+description: Direct payment system between players with interactive GUI menu, configurable limits, offline payments, and charge requests.
 ---
 
-# Pago entre jugadores (`/pay`)
+# Player-to-Player Payments (`/pay`)
 
-El comando `/pay` (alias: `/pagar`) permite transferir dinero entre jugadores de forma directa o mediante un menú GUI interactivo. Integra skins de **SkinsRestorer** para mostrar cabezas personalizadas en el menú.
+The `/pay` command (alias: `/pagar`) allows transferring money between players either directly or via an interactive GUI menu. It integrates **SkinsRestorer** skins to display custom player heads in the menu.
 
-## Formas de uso
+## Usage Methods
 
-### 1. Pago directo por comando
+### 1. Direct Command Payment
 
 ```
-/pay <jugador> <monto> [nota]
+/pay <player> <amount> [note]
 ```
 
-Transfiere dinero instantáneamente al jugador objetivo si está conectado. Si el jugador está desconectado y `offline-uuid-fallback: true`, el pago se encola como **pago offline** (ver sección correspondiente).
+Transfers money instantly to the target player if they are online. If the player is offline and `offline-uuid-fallback: true`, the payment is queued as an **offline payment** (see corresponding section).
 
-**Permisos aplicables**:
-- `vault.pay` — Habilita el uso general de `/pay` (por defecto: `true`)
-- `vault.pay.bypass_min` — Ignora el límite mínimo (por defecto: `op`)
-- `vault.pay.bypass_max` — Ignora el límite máximo (por defecto: `op`)
+**Applicable Permissions**:
+- `vault.pay` — Enables general use of `/pay` (default: `true`)
+- `vault.pay.bypass_min` — Bypasses the minimum limit (default: `op`)
+- `vault.pay.bypass_max` — Bypasses the maximum limit (default: `op`)
 
-### 2. Menú principal (`/pay` sin argumentos)
+### 2. Main Menu (`/pay` without arguments)
 
-Ejecuta `/pay` solo para abrir el menú que lista a todos los jugadores conectados como **cabezas de jugador** (`PLAYER_HEAD`). El tamaño del inventario se configura en `pay_menu.size` (múltiplo de 9, por defecto 27).
+Run `/pay` by itself to open the menu listing all online players as **player heads** (`PLAYER_HEAD`). The inventory size is configured in `pay_menu.size` (multiple of 9, default 27).
 
-La resolución de skins de cabezas se realiza en este orden (PayMenuService.java:92):
-1. `GameProfile` en vivo del jugador (reflection)
-2. `PlayerProfile` API moderna
-3. **SkinsRestorer API** — Si el plugin está instalado, extrae textura/firma del skin del jugador
-4. Fallback `setOwningPlayer` / `setOwner` legacy
+Head skin resolution follows this priority order (PayMenuService.java:92):
+1. Live player `GameProfile` (reflection)
+2. Modern `PlayerProfile` API
+3. **SkinsRestorer API** — If the plugin is installed, extracts skin texture/signature
+4. Legacy `setOwningPlayer` / `setOwner` fallback
 
-Con `pay_menu.show_self: false` (por defecto) tu propia cabeza se excluye de la lista.
+With `pay_menu.show_self: false` (default) your own head is excluded from the list.
 
-### 3. Submenú por jugador (`/pay <jugador>`)
+### 3. Player Sub-menu (`/pay <player>`)
 
-Al hacer clic en una cabeza o ejecutar `/pay Notch`, se abre un submenú de 9 slots con 4 acciones (PayMenuService.java:424-477):
+Clicking on a head or running `/pay Notch` opens a 9-slot sub-menu with 4 actions (PayMenuService.java:424-477):
 
-| Slot | Ítem         | Acción                                      |
-|------|--------------|---------------------------------------------|
-| 1    | Esmeralda    | **Pay** — Abre menú de Quick Pay            |
-| 3    | Papel        | **View balance** — Ver saldo del objetivo   |
-| 5    | Redstone     | **Charge** — Solicitar cobro (clickable)    |
-| 7    | Lingote oro  | **Loan** — Acceso directo al menú préstamos |
+| Slot | Item           | Action                                           |
+|------|----------------|--------------------------------------------------|
+| 1    | Emerald        | **Pay** — Opens Quick Pay menu                   |
+| 3    | Paper          | **View balance** — Shows target's balance        |
+| 5    | Redstone       | **Charge** — Request payment (clickable)         |
+| 7    | Gold Ingot     | **Loan** — Direct access to loan menu            |
 
-### 4. Quick Pay y cobro por chat
+### 4. Quick Pay and Chat Input Charge
 
-Después de seleccionar **Pay** o **Charge**, el plugin entra en modo de entrada por chat. Escribe el monto y pulsa Enter. Para cancelar escribe `cancel` o `cancelar` (configurable en `pay.prompt.cancel_words`).
+After selecting **Pay** or **Charge**, the plugin enters chat input mode. Type the amount and press Enter. To cancel, type `cancel` or `cancelar` (configurable in `pay.prompt.cancel_words`).
 
-Los límites `pay_limits.min` (1) y `pay_limits.max` (100000) se aplican en la entrada del chat y en el comando directo. Los permisos `bypass_min` / `bypass_max` (o el comodín `vault.pay.bypass_limits`) los ignoran.
+The limits `pay_limits.min` (1) and `pay_limits.max` (100000) are applied both to chat input and the direct command. The `bypass_min` / `bypass_max` permissions (or the wildcard `vault.pay.bypass_limits`) ignore them.
 
-## Límites de pago
+## Payment Limits
 
-En `config.yml`:
+In `config.yml`:
 
 ```yaml
 pay_limits:
@@ -61,17 +61,17 @@ pay_limits:
   max: 100000
 ```
 
-Si el valor es `≤ 0`, el límite queda deshabilitado. Los errores `pay.amount_too_small` / `pay.amount_too_large` usan placeholders `%min%` / `%max%` formateados con el símbolo de moneda.
+If the value is `≤ 0`, the limit is disabled. The `pay.amount_too_small` / `pay.amount_too_large` errors use `%min%` / `%max%` placeholders formatted with the currency symbol.
 
-## Cobros (Charge requests)
+## Charge Requests
 
-Al elegir **Charge** en el submenú, el plugin envía al receptor un **mensaje clickable con `RUN_COMMAND`**:
+When choosing **Charge** in the sub-menu, the plugin sends the recipient a **clickable message with `RUN_COMMAND`**:
 ```
-/pay <solicitante> <monto>
+/pay <requester> <amount>
 ```
 
-Si el receptor está desconectado, la petición se almacena:
-- **En memoria** (`pendingByRecipient`) si no hay MySQL
-- **En tabla MySQL `vault_charge_requests`** si `storage.use_mysql: true`
+If the recipient is offline, the request is stored:
+- **In memory** (`pendingByRecipient`) if no MySQL
+- **In MySQL table `vault_charge_requests`** if `storage.use_mysql: true`
 
-Al hacer login se entregan `pay_pending.max_on_join: 5` peticiones como máximo; el resto permanece en cola para la siguiente conexión.
+On login, a maximum of `pay_pending.max_on_join: 5` requests are delivered; the rest remain queued for the next connection.

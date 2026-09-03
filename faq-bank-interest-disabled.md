@@ -1,85 +1,85 @@
 ---
-title: Interés del banco no se aplica
-description: Checklist cuando los jugadores no reciben INTEREST. enabled, percent, every_minutes, saldo=0, scheduler asíncrono parado.
+title: Bank Interest Not Applied
+description: Checklist when players do not receive INTEREST. enabled, percent, every_minutes, balance=0, async scheduler stopped.
 ---
 
-# FAQ: interés del banco desactivado / no llega
+# FAQ: Bank Interest Disabled / Not Arriving
 
-Esperabas que al banco se le aplicara interés cada hora y no sucede. Aquí el checklist por orden de probabilidad.
+You expected interest to be applied to the bank every hour and it doesn't happen. Here's the checklist in order of probability.
 
 ## 1. `bank.interest.enabled: false` — master switch
 
 ```yaml
 bank:
   interest:
-    enabled: true     # ← este es el interruptor general
+    enabled: true     # ← this is the general switch
     every_minutes: 60
     percent_per_period: 0.5
 ```
 
-Aunque `percent_per_period` sea > 0, **`BankService.start()` no programa la tarea si `enabled` es `false`** (BankService.java:119-125):
+Even if `percent_per_period` is > 0, **`BankService.start()` does not schedule the task if `enabled` is `false`** (BankService.java:119-125):
 ```java
 boolean interestEnabled = isInterestEnabled();
 if (interestEnabled && interestPct > 0 && interestMinutes > 0) {
     // schedule runTaskTimerAsynchronously
 }
 ```
-Con `enabled: false` nada de esto ocurre.
+With `enabled: false` none of this happens.
 
-## 2. `percent_per_period` es 0 o negativo
+## 2. `percent_per_period` is 0 or negative
 
-Mismo guardia: `interestPct > 0`. Si lo tienes a 0 (para pruebas) la tarea no se programa.
+Same guard: `interestPct > 0`. If you have it set to 0 (for testing) the task is not scheduled.
 
-## 3. `every_minutes` es 0
+## 3. `every_minutes` is 0
 
-Guardia: `interestMinutes = Math.max(1L, config.getLong(...))`. Internamente se fuerza a 1; pero si lo pusiste muy alto (1440 = 1 día) creerás que no funciona hasta que pase 24h.
+Guard: `interestMinutes = Math.max(1L, config.getLong(...))`. Internally it is forced to 1; but if you set it very high (1440 = 1 day) you'll think it doesn't work until 24 hours have passed.
 
-## 4. El balance bancario del jugador es 0
+## 4. The player's bank balance is 0
 
-Dentro de `applyInterest()`:
+Inside `applyInterest()`:
 ```java
 for (Map.Entry<UUID, Double> e : bankBalances.entrySet()) {
     double bal = sanitize(e.getValue());
-    if (bal <= 0) continue; // ← se salta al siguiente
+    if (bal <= 0) continue; // ← skips to the next one
     ...
 }
 ```
-A un jugador con `bank_balance = 0` **nunca** se le aplicará interés aunque el resto esté perfecto. Debe haber depositado algo antes. `/vault bank` → **Deposit**.
+A player with `bank_balance = 0` will **never** have interest applied even if everything else is perfect. They must have deposited something first. `/vault bank` → **Deposit**.
 
-## 5. No se guardó el bank balance
+## 5. Bank balance was not saved
 
-`BankService.depositBank(uuid, amount)` escribe en `bank_balances.yml`:
+`BankService.depositBank(uuid, amount)` writes to `bank_balances.yml`:
 ```java
 bankBalances.merge(uuid, amount, ...); save();
 ```
 
-Si el archivo no se escribe por permisos (ver FAQ instalación), al reiniciar vuelve a 0 y el punto 4 se activa. Mira la hora de modificación de `bank_balances.yml`.
+If the file is not written due to permissions (see Installation FAQ), on restart it goes back to 0 and point 4 kicks in. Check the modification time of `bank_balances.yml`.
 
-## 6. Scheduler asíncrono cancelado o plugin deshabilitado
+## 6. Async scheduler cancelled or plugin disabled
 
-`interestTask` se guarda en un `volatile BukkitTask`. Si hay un excepción no controlada en algún plugin que mata al hilo async de Bukkit, la tarea no vuelve a ejecutarse.
+`interestTask` is stored in a `volatile BukkitTask`. If there is an unhandled exception in some plugin that kills Bukkit's async thread, the task will not run again.
 
-**Diagnóstico rápido**:
-- Pasa 1 minuto y haz `/vault reload` (recrea todos los servicios).
-- Si tras el reload sí empieza a funcionar, es que la tarea se paró. Busca warnings en el log de la última hora.
+**Quick diagnosis**:
+- Wait 1 minute and run `/vault reload` (recreates all services).
+- If after the reload it starts working, the task was stopped. Look for warnings in the log from the last hour.
 
-## 7. TAX confundido con INTEREST
+## 7. TAX confused with INTEREST
 
-Ambos schedulers son independientes:
+Both schedulers are independent:
 ```yaml
 bank:
-  interest: { ... }  # ← da dinero al jugador
-  tax:      { ... }  # ← QUITA dinero por encima de bank.tax.threshold
+  interest: { ... }  # ← gives money to the player
+  tax:      { ... }  # ← TAKES money above bank.tax.threshold
 ```
-Si confundes ambos, pensaste que iba a ganar y terminó perdiendo. Revisa `/vault history` buscando `TxType.TAX` o `TxType.INTEREST`. El GUI de banco (slot SLOT_INFO slot 22) muestra el próximo interés/impuesto formateado.
+If you confuse the two, you thought you were going to gain and ended up losing. Check `/vault history` looking for `TxType.TAX` or `TxType.INTEREST`. The bank GUI (SLOT_INFO slot 22) shows the next formatted interest/tax.
 
-## 8. Interés sí llega pero es ínfimo
+## 8. Interest does arrive but is minuscule
 
-Fórmula: `interés = bankBal × percent_per_period / 100`.
+Formula: `interest = bankBal × percent_per_period / 100`.
 
-Con `percent_per_period: 0.5`:
-- Bank = 100 → interés = **0.5**
-- Bank = 1.000 → interés = **5**
-- Bank = 1.000.000 → interés = **5.000**
+With `percent_per_period: 0.5`:
+- Bank = 100 → interest = **0.5**
+- Bank = 1,000 → interest = **5**
+- Bank = 1,000,000 → interest = **5,000**
 
-Si esperabas 5% y pusiste 0.5 (0,5%) es normal. Súbelo a `percent_per_period: 5`.
+If you expected 5% and put 0.5 (0.5%) it's normal. Raise it to `percent_per_period: 5`.

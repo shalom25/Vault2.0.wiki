@@ -1,13 +1,13 @@
 ---
 title: MySQL
-description: Configuración de almacenamiento MySQL en Vault 2.1.0: tablas vault_balances, vault_world_balances, vault_charge_requests, pool de conexiones y operaciones asíncronas.
+description: MySQL storage configuration in Vault 2.1.0: vault_balances, vault_world_balances, vault_charge_requests tables, connection pool, and asynchronous operations.
 ---
 
 # MySQL (Storage)
 
-Vault 2.1.0 soporta almacenamiento en MySQL con pool de conexiones HikariCP y operaciones 100% asíncronas.
+Vault 2.1.0 supports MySQL storage with a HikariCP connection pool and 100% asynchronous operations.
 
-## Habilitar MySQL
+## Enable MySQL
 
 ```yaml
 # config.yml
@@ -15,7 +15,7 @@ storage:
   use_mysql: true
 
   mysql:
-    host: "localhost
+    host: "localhost"
     port: 3306
     database: "minecraft"
     username: "root"
@@ -28,15 +28,15 @@ storage:
     max_lifetime: 1800000
 ```
 
-## Tablas Creadas Automáticamente
+## Automatically Created Tables
 
-### Tabla `vault_balances` (Global por moneda
+### Table `vault_balances` (Global per currency)
 
-| Columna | Tipo | Descripción |
+| Column | Type | Description |
 |---|---|---|
-| `uuid` | `VARCHAR(36) | UUID del jugador (PK, junto a currency) |
-| `currency` | `VARCHAR(32)` | Identificador de moneda |
-| `balance` | `DECIMAL(28,8)` | Balance actual |
+| `uuid` | `VARCHAR(36)` | Player UUID (PK, together with currency) |
+| `currency` | `VARCHAR(32)` | Currency identifier |
+| `balance` | `DECIMAL(28,8)` | Current balance |
 
 ```sql
 CREATE TABLE IF NOT EXISTS vault_balances (
@@ -49,14 +49,14 @@ CREATE TABLE IF NOT EXISTS vault_balances (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-### Tabla `vault_world_balances` (Multi-mundo)
+### Table `vault_world_balances` (Multi-world)
 
-| Columna | Tipo | Descripción |
+| Column | Type | Description |
 |---|---|---|
-| `world` | `VARCHAR(64)` | Nombre del mundo |
-| `uuid` | `VARCHAR(36)` | UUID del jugador |
-| `currency` | `VARCHAR(32)` | Identificador de moneda |
-| `balance` | `DECIMAL(28,8)` | Balance por mundo |
+| `world` | `VARCHAR(64)` | World name |
+| `uuid` | `VARCHAR(36)` | Player UUID |
+| `currency` | `VARCHAR(32)` | Currency identifier |
+| `balance` | `DECIMAL(28,8)` | Balance per world |
 
 ```sql
 CREATE TABLE IF NOT EXISTS vault_world_balances (
@@ -68,9 +68,9 @@ CREATE TABLE IF NOT EXISTS vault_world_balances (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-### Tabla `vault_charge_requests` (Cobros pendientes)
+### Table `vault_charge_requests` (Pending charges)
 
-| Columna | Tipo |
+| Column | Type |
 |---|---|
 | `id` | `BIGINT AUTO_INCREMENT PK` |
 | `from_uuid` | `VARCHAR(36)` |
@@ -98,25 +98,25 @@ CREATE TABLE IF NOT EXISTS vault_charge_requests (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ```
 
-## Pool de Conexiones (HikariCP)
+## Connection Pool (HikariCP)
 
-Tamaño recomendado `pool_size` según núcleos:
+Recommended `pool_size` based on CPU cores:
 
-| Núcleos CPU | pool_size recomendado |
+| CPU Cores | Recommended pool_size |
 |---|---|
 | 2 | 6 |
 | 4 | 10 |
 | 8 | 16 |
 | 16+ | 24 |
 
-## Ciclo de Vida (onEnable / onDisable)
+## Lifecycle (onEnable / onDisable)
 
 ```java
-// onEnable → Asíncrono, no bloquea tick
+// onEnable → Asynchronous, does not block tick
 
 @Override
 public void onEnable() {
-    // 1. HikariDataSource en scheduler asíncrono
+    // 1. HikariDataSource on async scheduler
     this.asyncExecutor.execute(() -> {
         hikariDataSource = setupHikari(config);
         runFlywayMigrations(hikariDataSource);
@@ -124,11 +124,11 @@ public void onEnable() {
     });
 }
 
-// onDisable → Snapshot RAM → Bulk UPDATE
+// onDisable → RAM Snapshot → Bulk UPDATE
 
 @Override
 public void onDisable() {
-    // Cerrar todo asíncronamente con timeout seguro:
+    // Close everything asynchronously with safe timeout:
     snapshotAllCurrencyDataToMySQL();
     hikariDataSource.close();
     asyncExecutor.shutdown();
@@ -136,10 +136,10 @@ public void onDisable() {
 }
 ```
 
-## Bulk Loads al Inicio
+## Bulk Loads at Startup
 
 ```java
-// Carga bulk evita N+1 queries por jugador:
+// Bulk load avoids N+1 queries per player:
 private CompletableFuture<Void> bulkLoadAllBalances() {
     return CompletableFuture.runAsync(() -> {
         try (Connection conn = hikariDataSource.getConnection();
@@ -163,12 +163,12 @@ private CompletableFuture<Void> bulkLoadAllBalances() {
 ```yaml
 storage:
   write_behind: true
-  flush_interval_ticks: 6000   # cada 5 min
-  dirty_queue_size: 1000            # o al acumular 1000 cambios
+  flush_interval_ticks: 6000   # every 5 min
+  dirty_queue_size: 1000            # or when 1000 changes accumulate
 ```
 
 ```java
-// Cada deposito/retiro marca dirty → flush periódico:
+// Each deposit/withdraw marks dirty → periodic flush:
 public void markDirty(UUID uuid, String currency) {
     dirtySet.add(new Pair<>(uuid, currency));
     if (dirtySet.size() >= dirty_queue_size) {
@@ -177,7 +177,7 @@ public void markDirty(UUID uuid, String currency) {
 }
 ```
 
-## Transacciones ACID
+## ACID Transactions
 
 ```java
 public void transfer(UUID from, UUID to, BigDecimal amount, String currency) {
@@ -195,23 +195,23 @@ public void transfer(UUID from, UUID to, BigDecimal amount, String currency) {
 }
 ```
 
-## Failover a YAML
+## YAML Failover
 
-Si MySQL falla en tiempo de ejecución, Vault entra en **modo YAML temporal**:
+If MySQL fails at runtime, Vault enters **temporary YAML mode**:
 
 ```
-[Vault] ⚠ MySQL desconectado. Activando fallback YAML (solo lectura)
-[Vault] Reconectando en 30s...
+[Vault] ⚠ MySQL disconnected. Activating YAML fallback (read only)
+[Vault] Reconnecting in 30s...
 ```
 
-## Verificación
+## Verification
 
 ```
 /vault admin storage
 ---
 Storage: MySQL (HikariCP)
-  ✓ Activo: 10/10 conexiones
-  ✓ Tablas: 3/3 OK
-  ✓ Ultimo flush: 2s ago (dirty: 45)
+  ✓ Active: 10/10 connections
+  ✓ Tables: 3/3 OK
+  ✓ Last flush: 2s ago (dirty: 45)
   ✓ Write-behind: 6000 ticks
 ```

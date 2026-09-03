@@ -1,44 +1,44 @@
 ---
 title: Java Getting Started
-description: Primeros pasos con la API SimpleEconomy de Vault 2.1.0: getBalance, depositPlayer, withdrawPlayer, format y getDefaultCurrencyId.
+description: First steps with Vault 2.1.0 SimpleEconomy API: getBalance, depositPlayer, withdrawPlayer, format, and getDefaultCurrencyId.
 ---
 
 # Java: Getting Started (SimpleEconomy)
 
-Guía rápida para integrar Vault 2.1.0 en tu plugin usando la interfaz moderna **SimpleEconomy**.
+Quick guide to integrate Vault 2.1.0 into your plugin using the modern **SimpleEconomy** interface.
 
-## Añadir Vault al plugin.yml
+## Add Vault to plugin.yml
 
 ```yaml
-name: MiPlugin
-main: com.tuplugin.MiPlugin
+name: MyPlugin
+main: com.yourplugin.MyPlugin
 version: 1.0.0
 depend:
   - Vault
 ```
 
-## Registrar Economy Provider (onEnable)
+## Register Economy Provider (onEnable)
 
 ```java
-package com.tuplugin;
+package com.yourplugin;
 
 import net.milkbowl.vault.VaultPlugin;
 import net.milkbowl.vault.economy.SimpleEconomy;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class MiPlugin extends JavaPlugin {
+public class MyPlugin extends JavaPlugin {
 
     private static SimpleEconomy economy;
 
     @Override
     public void onEnable() {
         if (!setupEconomy()) {
-            getLogger().severe("Vault no encontrado!");
+            getLogger().severe("Vault not found!");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        getLogger().info("✓ Vault 2.1.0 cargado");
+        getLogger().info("✓ Vault 2.1.0 loaded");
     }
 
     private boolean setupEconomy() {
@@ -55,36 +55,36 @@ public class MiPlugin extends JavaPlugin {
 }
 ```
 
-## Métodos Básicos de SimpleEconomy
+## Basic SimpleEconomy Methods
 
-| Método | Retorno | Descripción |
+| Method | Return | Description |
 |---|---|---|
-| `getBalance(OfflinePlayer)` | `double` | Balance del jugador en moneda default |
-| `getBalance(OfflinePlayer, String)` | `double` | Balance en moneda específica |
-| `depositPlayer(OfflinePlayer, double)` | `EconomyResponse` | Ingresar dinero |
-| `withdrawPlayer(OfflinePlayer, double)` | `EconomyResponse` | Retirar dinero |
-| `has(OfflinePlayer, double)` | `boolean` | ¿Tiene X dinero? |
-| `format(double)` | `String` | Formatea cantidad con símbolo |
-| `getDefaultCurrencyId()` | `String` | ID de moneda por defecto |
-| `currencyNamePlural()` | `String` | Nombre moneda plural |
-| `currencyNameSingular()` | `String` | Nombre moneda singular |
+| `getBalance(OfflinePlayer)` | `double` | Player balance in default currency |
+| `getBalance(OfflinePlayer, String)` | `double` | Balance in a specific currency |
+| `depositPlayer(OfflinePlayer, double)` | `EconomyResponse` | Deposit money |
+| `withdrawPlayer(OfflinePlayer, double)` | `EconomyResponse` | Withdraw money |
+| `has(OfflinePlayer, double)` | `boolean` | Does the player have X money? |
+| `format(double)` | `String` | Formats amount with symbol |
+| `getDefaultCurrencyId()` | `String` | Default currency ID |
+| `currencyNamePlural()` | `String` | Plural currency name |
+| `currencyNameSingular()` | `String` | Singular currency name |
 
 ## getBalance
 
 ```java
 import org.bukkit.entity.Player;
 
-public class EjemploBalance {
+public class BalanceExample {
 
-    public void mostrarBalance(Player p) {
-        SimpleEconomy eco = MiPlugin.getEconomy();
+    public void showBalance(Player p) {
+        SimpleEconomy eco = MyPlugin.getEconomy();
 
         double balance = eco.getBalance(p);
 
-        // También por moneda
-        double balanceGemas = eco.getBalance(p, "gems");
+        // Also by currency
+        double gemBalance = eco.getBalance(p, "gems");
 
-        p.sendMessage("Tu balance: " + eco.format(balance));
+        p.sendMessage("Your balance: " + eco.format(balance));
     }
 }
 ```
@@ -94,15 +94,15 @@ public class EjemploBalance {
 ```java
 import net.milkbowl.vault.economy.EconomyResponse;
 
-public void recompensar(Player p, double cantidad) {
-    SimpleEconomy eco = MiPlugin.getEconomy();
+public void reward(Player p, double amount) {
+    SimpleEconomy eco = MyPlugin.getEconomy();
 
-    EconomyResponse respuesta = eco.depositPlayer(p, cantidad);
+    EconomyResponse response = eco.depositPlayer(p, amount);
 
-    if (respuesta.transactionSuccess()) {
-        p.sendMessage("&a+ " + eco.format(respuesta.amount));
+    if (response.transactionSuccess()) {
+        p.sendMessage("&a+ " + eco.format(response.amount));
     } else {
-        p.sendMessage("&cError: " + respuesta.errorMessage);
+        p.sendMessage("&cError: " + response.errorMessage);
     }
 }
 ```
@@ -110,19 +110,19 @@ public void recompensar(Player p, double cantidad) {
 ## withdrawPlayer
 
 ```java
-public void cobrar(Player p, double precio) {
-    SimpleEconomy eco = MiPlugin.getEconomy();
+public void charge(Player p, double price) {
+    SimpleEconomy eco = MyPlugin.getEconomy();
 
-    if (!eco.has(p, precio)) {
-        p.sendMessage("&cNo tienes suficiente dinero");
+    if (!eco.has(p, price)) {
+        p.sendMessage("&cYou don't have enough money");
         return;
     }
 
-    EconomyResponse respuesta = eco.withdrawPlayer(p, precio);
+    EconomyResponse response = eco.withdrawPlayer(p, price);
 
-    if (respuesta.transactionSuccess()) {
-        p.sendMessage("&aPagado: " + eco.format(respuesta.amount));
-        p.sendMessage("&fBalance restante: " + eco.format(respuesta.balance));
+    if (response.transactionSuccess()) {
+        p.sendMessage("&aPaid: " + eco.format(response.amount));
+        p.sendMessage("&fRemaining balance: " + eco.format(response.balance));
     }
 }
 ```
@@ -130,11 +130,11 @@ public void cobrar(Player p, double precio) {
 ## format
 
 ```java
-public String formatearDinero(double valor) {
-    SimpleEconomy eco = MiPlugin.getEconomy();
+public String formatMoney(double value) {
+    SimpleEconomy eco = MyPlugin.getEconomy();
 
-    // Salida ejemplo: $1,500.75
-    return eco.format(valor);
+    // Example output: $1,500.75
+    return eco.format(value);
 }
 ```
 
@@ -145,41 +145,41 @@ public String formatearDinero(double valor) {
 currencies:
   coins:
     symbol: "$"
-    name-plural: "dólares"
-    name-singular: "dólar"
-    default: true      # ← esta es la que devuelve getDefaultCurrencyId()
+    name-plural: "dollars"
+    name-singular: "dollar"
+    default: true      # ← this is the one getDefaultCurrencyId() returns
   gems:
     symbol: "💎"
-    name-plural: "gemas"
+    name-plural: "gems"
 ```
 
 ```java
-public void infoMonedaDefault() {
-    SimpleEconomy eco = MiPlugin.getEconomy();
+public void defaultCurrencyInfo() {
+    SimpleEconomy eco = MyPlugin.getEconomy();
 
     String id = eco.getDefaultCurrencyId();           // "coins"
-    String plural = eco.currencyNamePlural();          // "dólares"
-    String singular = eco.currencyNameSingular();      // "dólar"
+    String plural = eco.currencyNamePlural();          // "dollars"
+    String singular = eco.currencyNameSingular();      // "dollar"
 
-    getLogger().info("Moneda activa: " + id);
+    getLogger().info("Active currency: " + id);
 }
 ```
 
-## Transferencia entre Jugadores
+## Transfer Between Players
 
 ```java
-public boolean transferir(Player desde, Player hacia, double cantidad) {
-    SimpleEconomy eco = MiPlugin.getEconomy();
+public boolean transfer(Player from, Player to, double amount) {
+    SimpleEconomy eco = MyPlugin.getEconomy();
 
-    if (!eco.has(desde, cantidad)) return false;
+    if (!eco.has(from, amount)) return false;
 
-    EconomyResponse retiro = eco.withdrawPlayer(desde, cantidad);
-    if (!retiro.transactionSuccess()) return false;
+    EconomyResponse withdrawal = eco.withdrawPlayer(from, amount);
+    if (!withdrawal.transactionSuccess()) return false;
 
-    EconomyResponse deposito = eco.depositPlayer(hacia, cantidad);
-    if (!deposito.transactionSuccess()) {
-        // Rollback manual
-        eco.depositPlayer(desde, cantidad);
+    EconomyResponse deposit = eco.depositPlayer(to, amount);
+    if (!deposit.transactionSuccess()) {
+        // Manual rollback
+        eco.depositPlayer(from, amount);
         return false;
     }
 
@@ -189,28 +189,28 @@ public boolean transferir(Player desde, Player hacia, double cantidad) {
 
 ## OfflinePlayer
 
-Todos los métodos aceptan `OfflinePlayer` para jugadores no conectados:
+All methods accept `OfflinePlayer` for disconnected players:
 
 ```java
 import org.bukkit.OfflinePlayer;
 
-public void cobrarUsuarioOffline(UUID uuid, double monto) {
-    SimpleEconomy eco = MiPlugin.getEconomy();
+public void chargeOfflineUser(UUID uuid, double amount) {
+    SimpleEconomy eco = MyPlugin.getEconomy();
     OfflinePlayer op = Bukkit.getOfflinePlayer(uuid);
 
-    eco.withdrawPlayer(op, monto); // Soporta jugadores offline
+    eco.withdrawPlayer(op, amount); // Supports offline players
 }
 ```
 
 ## EconomyResponse
 
-| Campo | Tipo | Descripción |
+| Field | Type | Description |
 |---|---|---|
-| `amount` | `double` | Cantidad que se movió |
-| `balance` | `double` | Balance final del jugador |
+| `amount` | `double` | Amount that was moved |
+| `balance` | `double` | Player's final balance |
 | `type` | `ResponseType` | `SUCCESS`, `FAILURE`, `NOT_IMPLEMENTED` |
-| `errorMessage` | `String` | Mensaje de error si falló |
-| `transactionSuccess()` | `boolean` | ¿La transacción fue OK? |
+| `errorMessage` | `String` | Error message if it failed |
+| `transactionSuccess()` | `boolean` | Was the transaction OK? |
 
 ```java
 if (resp.type == EconomyResponse.ResponseType.SUCCESS) {

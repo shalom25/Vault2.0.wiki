@@ -1,34 +1,34 @@
 ---
-title: Saldos separados por mundo
-description: Balances independientes por mundo usando separate_worlds y tabla MySQL vault_world_balances. Compatibilidad con Vault API legacy.
+title: Per-World Balances
+description: Independent per-world balances using separate_worlds and MySQL vault_world_balances table. Compatibility with Vault legacy API.
 ---
 
-# Saldos separados por mundo
+# Per-World Balances
 
-Por defecto Vault 2.x usa un **saldo global** por jugador para todos los mundos. Si necesitas economías aisladas (ej: un servidor de SkyBlock con mundo de recursos y mundo de islas separadas), activa la separación por mundo.
+By default Vault 2.x uses a **global balance** per player across all worlds. If you need isolated economies (e.g.: a SkyBlock server with separate resource world and islands world), enable per-world separation.
 
 ```yaml
 world_balances:
   separate_worlds:
     - world_nether
-    - minas
+    - mines
 ```
 
-Los mundos que aparecen en esta lista reciben su **propia fila de balances**; el resto comparte el saldo global.
+Worlds that appear in this list get their **own balance row**; the rest share the global balance.
 
-## Clave compuesta `MultiBalanceKey`
+## Composite key `MultiBalanceKey`
 
-Internamente `SimpleEconomy` identifica cada cantidad con la tupla:
+Internally `SimpleEconomy` identifies each amount with the tuple:
 ```
 (uuid, worldName, currencyId)
 ```
-- Si `worldName == null` → saldo global (comportamiento por defecto)
-- Si `worldName` es un mundo listado en `separate_worlds` → saldo aislado
-- Si `worldName` no está listado → se redirige al global **aunque el handler haya recibido nombre de mundo** (para mantener compatibilidad con plugins que siempre pasan el mundo)
+- If `worldName == null` → global balance (default behavior)
+- If `worldName` is a world listed in `separate_worlds` → isolated balance
+- If `worldName` is not listed → redirected to global **even if the handler received a world name** (to maintain compatibility with plugins that always pass the world)
 
-## Tabla MySQL `vault_world_balances`
+## MySQL table `vault_world_balances`
 
-Si `storage.use_mysql: true`, `Database.ensureSchema()` crea automáticamente:
+If `storage.use_mysql: true`, `Database.ensureSchema()` automatically creates:
 
 ```sql
 CREATE TABLE IF NOT EXISTS vault_world_balances (
@@ -39,14 +39,14 @@ CREATE TABLE IF NOT EXISTS vault_world_balances (
 );
 ```
 
-Operaciones batch:
-- `loadAllWorldBalances()` → devuelve `Map<worldName, Map<UUID, Double>>`
+Batch operations:
+- `loadAllWorldBalances()` → returns `Map<worldName, Map<UUID, Double>>`
 - `saveWorldBalances(...)` → `INSERT ... ON DUPLICATE KEY UPDATE balance=VALUES(balance)`
-- `clearAllBalances()` → borra a la vez `vault_balances` y `vault_world_balances`
+- `clearAllBalances()` → deletes both `vault_balances` and `vault_world_balances` at once
 
-## Flujo en comandos `/pay` y `/balance`
+## Flow in `/pay` and `/balance` commands
 
-Cada handler lee `player.getWorld().getName()` y se lo pasa a SimpleEconomy:
+Each handler reads `player.getWorld().getName()` and passes it to SimpleEconomy:
 
 ```java
 String worldName = player.getWorld() != null ? player.getWorld().getName() : null;
@@ -56,17 +56,17 @@ if (economy instanceof SimpleEconomy) {
 }
 ```
 
-El `PlayerResolver` de pagos offline también acepta mundo; al entregarse el pago con `deliverFor()` se deposita en el saldo global (pues el jugador aún no tiene mundo asignado hasta que se mueve).
+The offline payment `PlayerResolver` also accepts a world; when the payment is delivered with `deliverFor()` it is deposited in the global balance (since the player does not yet have a world assigned until they move).
 
-## Compatibilidad Vault API legacy
+## Vault legacy API compatibility
 
-La API clásica `net.milkbowl.vault.economy.Economy` define dos familias de métodos:
+The classic API `net.milkbowl.vault.economy.Economy` defines two method families:
 
-| Firma legacy                     | Vault 2.x devuelve                              |
+| Legacy signature                     | Vault 2.x returns                              |
 |----------------------------------|-------------------------------------------------|
-| `getBalance(OfflinePlayer)`      | Saldo **global** siempre (null world)           |
-| `getBalance(OfflinePlayer, String worldName)` | Resuelve separate_worlds → global o aislado |
+| `getBalance(OfflinePlayer)`      | Always **global** balance (null world)           |
+| `getBalance(OfflinePlayer, String worldName)` | Resolves separate_worlds → global or isolated |
 | `withdrawPlayer(OfflinePlayer, amt)` | Global                                       |
-| `withdrawPlayer(p, world, amt)`  | Resuelve separate_worlds                        |
+| `withdrawPlayer(p, world, amt)`  | Resolves separate_worlds                        |
 
-Esto es intencionado: plugins antiguos que no conocen multi-mundo (como ShopGUIPlus, Jobs) siguen funcionando con el balance de la moneda por defecto y el mundo global.
+This is intentional: old plugins that don't know about multi-world (such as ShopGUIPlus, Jobs) continue working with the default currency balance and the global world.

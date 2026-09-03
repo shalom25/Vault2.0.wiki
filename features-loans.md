@@ -1,99 +1,99 @@
 ---
-title: Préstamos (/loan y /vault loan)
-description: Sistema de préstamos a jugadores con cuotas, interés automático, pagos fallidos y efectos por impago (defaulted).
+title: Loans (/loan and /vault loan)
+description: Player loan system with installments, automatic interest, missed payments, and defaulting penalty effects.
 ---
 
-# Préstamos (`/loan` y `/vault loan`)
+# Loans (`/loan` and `/vault loan`)
 
-Permite solicitar dinero prestado al servidor y devolverlo en cuotas. El cobro de cuotas se ejecuta de forma automática por el scheduler; el incumplimiento continuado marca el préstamo como `DEFAULTED` y aplica efectos de penalización.
+Allows players to borrow money from the server and repay it in installments. Installment collection runs automatically via the scheduler; continued default marks the loan as `DEFAULTED` and applies penalty effects.
 
-## Comandos
+## Commands
 
-- `/loan` (alias `/prestamo`) — Abre el menú GUI de préstamos (`LoanMenuService`)
-- `/vault loan` — Acceso equivalente desde el comando principal
-- `/vault cancel` — Cancela un flujo de chat en curso
+- `/loan` (alias `/prestamo`) — Opens the loans GUI menu (`LoanMenuService`)
+- `/vault loan` — Equivalent access from the main command
+- `/vault cancel` — Cancels an in-progress chat flow
 
-Permiso: `vault.loan` (por defecto `true`). Config global `loans.enabled: false` deshabilita todo el módulo sin necesidad de permisos.
+Permission: `vault.loan` (default `true`). Global config `loans.enabled: false` disables the entire module without needing permissions.
 
-## Configuración `loans.yml` / config.yml
+## `loans.yml` / config.yml Configuration
 
 ```yaml
 loans:
   enabled: true
-  max_active_per_player: 1      # préstamos simultáneos por jugador
+  max_active_per_player: 1      # simultaneous loans per player
   min_amount: 1
   max_amount: 100000
   min_installment: 1
-  min_installment_by_amount:    # cuota mínima creciente según monto
+  min_installment_by_amount:    # increasing minimum installment by amount
     1000: 50
     5000: 250
   max_installments: 60
-  default_interval_hours: 24    # horas entre cuotas (valor por defecto)
-  charge_check_seconds: 60      # frecuencia scheduler de cobro
-  max_missed_payments: 3        # pagos fallidos → DEFAULTED
+  default_interval_hours: 24    # hours between installments (default value)
+  charge_check_seconds: 60      # charge scheduler frequency
+  max_missed_payments: 3        # missed payments → DEFAULTED
   defaulted_effects:
     enabled: true
-    refresh_seconds: 5          # reaplica efectos cada X segundos
+    refresh_seconds: 5          # re-applies effects every X seconds
     duration_seconds: 8
     effects:
-      - "SLOW:1"                # lentitud (EFFECT_NAME:LEVEL 1-based)
-      - "SLOW_DIGGING:1"        # fatiga minera
+      - "SLOW:1"                # slowness (EFFECT_NAME:LEVEL 1-based)
+      - "SLOW_DIGGING:1"        # mining fatigue
 ```
 
-También se aceptan formatos legacy: `loans.installment_minimum_tiers` (map list) y `loans.minimum_installment_by_amount` (sección anidada). El `minimumInstallmentFor()` evalúa **todas las fuentes** y elige el máximo.
+Legacy formats are also accepted: `loans.installment_minimum_tiers` (map list) and `loans.minimum_installment_by_amount` (nested section). `minimumInstallmentFor()` evaluates **all sources** and picks the maximum.
 
-## Asistente de creación (chat flow)
+## Creation Wizard (Chat Flow)
 
-`LoanService.openRequestFlow()` inicia una conversación por chat con estados `ConversationState` (LoanService.java:786-796):
+`LoanService.openRequestFlow()` starts a chat conversation with `ConversationState` states (LoanService.java:786–796):
 
 ```
 ASK_AMOUNT → ASK_TYPE ── [total] → ASK_TOTAL_DELAY_HOURS → createLoan
                  │
-                 └─ [cuotas/installments] → ASK_INSTALLMENTS_MODE ── [count/cantidad] → ASK_INSTALLMENTS
-                                                                        └─ [amount/monto] → ASK_INSTALLMENT_AMOUNT
+                 └─ [installments] → ASK_INSTALLMENTS_MODE ── [count] → ASK_INSTALLMENTS
+                                                                        └─ [amount] → ASK_INSTALLMENT_AMOUNT
                                                                              ↓
                                                                       ASK_INTERVAL_HOURS → ASK_FIRST_DELAY_HOURS → createLoan
 ```
 
-- **Modo total** — Un solo pago futuro (1 cuota). El jugador solo introduce el delay en horas.
-- **Modo cuotas por N°** — Especifica cuántas cuotas; la cuota = monto / N.
-- **Modo cuotas por $** — Especifica importe de cada cuota; N = ceil(monto / cuota).
+- **Total mode** — A single future payment (1 installment). Player only enters the delay in hours.
+- **Installments by count mode** — Specifies how many installments; installment = amount / N.
+- **Installments by $ mode** — Specifies amount per installment; N = ceil(amount / installment).
 
-Si `interval_hours ≤ 0` o `first_delay_hours ≤ 0` se usa el valor por defecto de config.
+If `interval_hours ≤ 0` or `first_delay_hours ≤ 0`, the config default value is used.
 
-## Scheduler de cobro automático
+## Automatic Charge Scheduler
 
-Cada `charge_check_seconds` un `runTaskTimerAsynchronously` escanea préstamos activos y sincroniza al hilo principal para cargar saldos (LoanService.java:305-371):
+Every `charge_check_seconds` a `runTaskTimerAsynchronously` scans active loans and synchronizes back to the main thread to load balances (LoanService.java:305–371):
 
-1. Si `nextChargeAtMs ≤ now` intenta cobrar `installmentAmount` (o lo que quede)
-2. Si hay saldo: cobra → `installmentsLeft--` → avanza `nextChargeAtMs += intervalMs`
-3. Si NO hay saldo: `missedPayments++`
-4. Al llegar a `max_missed_payments`: `status = DEFAULTED`
+1. If `nextChargeAtMs ≤ now` attempts to charge `installmentAmount` (or whatever remains)
+2. If balance exists: charges → `installmentsLeft--` → advances `nextChargeAtMs += intervalMs`
+3. If NO balance: `missedPayments++`
+4. When `max_missed_payments` is reached: `status = DEFAULTED`
 
-## Estados y tipos de transacción
+## Statuses and Transaction Types
 
-`LoanStatus`: `ACTIVE` → `PAID` o `DEFAULTED`
+`LoanStatus`: `ACTIVE` → `PAID` or `DEFAULTED`
 
-| Evento                  | TxType                    |
-|-------------------------|---------------------------|
-| Desembolso inicial      | `LOAN_DISBURSE`           |
-| Pago manual / cuota    | `LOAN_REPAY` (nótese que el cobro usa economy.withdraw normal) |
-| Préstamo en mora       | `LOAN_DEFAULT`            |
-| Embargo garantía       | `LOAN_COLLATERAL_SEIZED`  |
+| Event                    | TxType                    |
+|--------------------------|---------------------------|
+| Initial disbursement     | `LOAN_DISBURSE`           |
+| Manual / installment payment | `LOAN_REPAY` (note that charging uses normal economy.withdraw) |
+| Loan defaulted           | `LOAN_DEFAULT`            |
+| Collateral seized        | `LOAN_COLLATERAL_SEIZED`  |
 
-Al pagar manualmente (`/vault loan` → **Pay**) el jugador puede escribir el importe o `all` / `todo` para saldar la deuda completa.
+When paying manually (`/vault loan` → **Pay**) the player can enter the amount or `all` / `todo` to settle the full debt.
 
-## Efectos por DEFAULTED
+## DEFAULTED Effects
 
-Si `defaulted_effects.enabled: true` y el préstamo está en `DEFAULTED`, cada `refresh_seconds` se RE-aplican efectos al jugador online. El mapping de nombres legacy:
+If `defaulted_effects.enabled: true` and the loan is in `DEFAULTED` status, effects are RE-applied to the online player every `refresh_seconds`. Legacy name mapping:
 
-| Alias legacy   | Nombre moderno Minecraft    |
-|----------------|-----------------------------|
-| `SLOWNESS`     | `slowness`                  |
-| `FATIGUE`      | `mining_fatigue`            |
-| `FAST_DIGGING` | `haste`                     |
-| `INCREASE_DAMAGE` | `strength`              |
-| `HEAL`/`HARM`  | `instant_health` / `instant_damage` |
-| etc.           | Resueltos por `legacyEffectKey()` |
+| Legacy alias     | Modern Minecraft name        |
+|------------------|------------------------------|
+| `SLOWNESS`       | `slowness`                   |
+| `FATIGUE`        | `mining_fatigue`             |
+| `FAST_DIGGING`   | `haste`                      |
+| `INCREASE_DAMAGE`| `strength`                   |
+| `HEAL`/`HARM`    | `instant_health` / `instant_damage` |
+| etc.             | Resolved by `legacyEffectKey()` |
 
-Nivel de efectos en config es **1-based**; internamente resta 1 para convertirlo a `amplifier` 0-based de Bukkit.
+Config effect levels are **1-based**; internally 1 is subtracted to convert to Bukkit's 0-based `amplifier`.

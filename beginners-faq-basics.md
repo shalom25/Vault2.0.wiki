@@ -1,17 +1,17 @@
 ---
-title: FAQ básica para principiantes
-description: Preguntas frecuentes al instalar Vault 2.1 por primera vez: moneda, MySQL, Vault.jar, permisos.
+title: Beginner Basics FAQ
+description: Frequently asked questions when installing Vault 2.1 for the first time: currency, MySQL, Vault.jar, permissions.
 ---
 
-# FAQ: conceptos básicos
+# FAQ: Basic Concepts
 
-## ¿Necesito el plugin Vault clásico (`Vault.jar`)?
+## Do I need the classic Vault plugin (`Vault.jar`)?
 
-**No.** Vault 2.1 **ya contiene internamente** la interfaz `net.milkbowl.vault.economy.Economy`. Cualquier plugin que dependa de Vault (ShopGUIPlus, Jobs, JobsReborn, AuctionHouse...) detectará la API automáticamente. De hecho, si tienes ambos, desactiva el antiguo para evitar conflictos de registro `Economy`.
+**No.** Vault 2.1 **already internally contains** the `net.milkbowl.vault.economy.Economy` interface. Any plugin that depends on Vault (ShopGUIPlus, Jobs, JobsReborn, AuctionHouse...) will automatically detect the API. In fact, if you have both, disable the old one to avoid `Economy` registration conflicts.
 
-## ¿Puedo usar MySQL en lugar de YAML?
+## Can I use MySQL instead of YAML?
 
-Sí. Edita `config.yml`:
+Yes. Edit `config.yml`:
 
 ```yaml
 storage:
@@ -21,23 +21,23 @@ storage:
     port: 3306
     database: vault
     username: root
-    password: "tu_contraseña"
+    password: "your_password"
     pool_size: 10
 ```
 
-Al reiniciar, `Database.ensureSchema()` crea **automáticamente** las tablas `vault_balances`, `vault_world_balances`, `vault_transactions` y `vault_charge_requests`. No necesitas ejecutar SQL a mano.
+On restart, `Database.ensureSchema()` **automatically** creates tables `vault_balances`, `vault_world_balances`, `vault_transactions`, and `vault_charge_requests`. You don't need to run SQL manually.
 
-## ¿Cómo cambio el idioma de los mensajes?
+## How do I change the language of messages?
 
-En `config.yml`:
+In `config.yml`:
 ```yaml
-language: es     # Idiomas disponibles: en, es, fr, de, nl, pl, pt, ru, zh_CN, zh_TW, hi
+language: en     # Available languages: en, es, fr, de, nl, pl, pt, ru, zh_CN, zh_TW, hi
 ```
-Guarda y `/vault reload`. Los textos se toman de `messages/messages_es.yml`. Puedes editar ese archivo para personalizar.
+Save and run `/vault reload`. Texts are taken from `messages/messages_en.yml`. You can edit that file to customize.
 
-## ¿Puedo tener más de una moneda?
+## Can I have more than one currency?
 
-Sí. En `config.yml` define la sección `currencies`:
+Yes. In `config.yml` define the `currencies` section:
 ```yaml
 currencies:
   default:
@@ -48,36 +48,36 @@ currencies:
     position: suffix
     space: false
 ```
-La primera (o la marcada con `default: true`) es la que usan plugins externos a través de la API Vault legacy. Los balances de las demás monedas se guardan en `balances.yml` (no en MySQL en esta versión).
+The first one (or the one marked with `default: true`) is what external plugins use through the legacy Vault API. Balances for other currencies are stored in `balances.yml` (not in MySQL in this version).
 
-## ¿Por qué no veo el saldo de otros mundos?
+## Why don't I see the balance from other worlds?
 
-Asegúrate de activar **saldos separados por mundo**:
+Make sure to activate **separate world balances**:
 ```yaml
 world_balances:
   separate_worlds:
     - world_nether
     - world_the_end
 ```
-Solo los mundos que aparezcan aquí tendrán su propio saldo. Los demás comparten el global.
+Only the worlds listed here will have their own balance. The rest share the global balance.
 
-## ¿Cómo actualizo sin perder los saldos?
+## How do I update without losing balances?
 
-Vault 2.x guarda todo en `balances.yml` + `bank_balances.yml` (o tablas MySQL si usas ese backend). **Simplemente sustituye el JAR y reinicia** — los formatos de archivo son estables y backward-compatible.
+Vault 2.x stores everything in `balances.yml` + `bank_balances.yml` (or MySQL tables if you use that backend). **Simply replace the JAR and restart** — file formats are stable and backward-compatible.
 
-Si haces una migración grande, haz backup de `plugins/Vault/` y, si usas MySQL, ejecuta `mysqldump vault` antes.
+If you're doing a large migration, back up `plugins/Vault/` and, if you use MySQL, run `mysqldump vault` first.
 
-## ¿/eco y /vault son lo mismo?
+## Are /eco and /vault the same thing?
 
-No, se complementan:
-- **`/eco`** — administración pura (give/take/set/reset/top). Requiere `vault.eco` (OP por defecto).
-- **`/vault`** — menú principal, reload, update, bank, loan, withdraw, history, offlinepay, import.
-- **`/eco top`** y **`/vault top`** usan exactamente el mismo `TopCacheService`.
+No, they complement each other:
+- **`/eco`** — pure administration (give/take/set/reset/top). Requires `vault.eco` (OP by default).
+- **`/vault`** — main menu, reload, update, bank, loan, withdraw, history, offlinepay, import.
+- **`/eco top`** and **`/vault top`** use the exact same `TopCacheService`.
 
-## Mi servidor está en offline-mode. ¿Funcionan los pagos a jugadores desconocidos?
+## My server is in offline-mode. Do payments to unknown players work?
 
-Sí, activa:
+Yes, enable:
 ```yaml
 offline-uuid-fallback: true
 ```
-Entonces `/pay PlayerAhoraDesconocido 100` generará el UUID en modo offline y podrá cobrarlo al entrar (gracias a `OfflinePayQueueService`). Si lo dejas en `false`, los pagos a nombres nunca vistos se rechazan con `pay.player_offline`.
+Then `/pay PlayerCurrentlyOffline 100` will generate the UUID in offline mode and they will be able to collect it when they join (thanks to `OfflinePayQueueService`). If you leave it at `false`, payments to names never seen before are rejected with `pay.player_offline`.

@@ -1,40 +1,40 @@
 ---
 title: PlaceholderAPI
-description: Lista completa de placeholders de PlaceholderAPI soportados por Vault 2.1.0, incluyendo balance, baltop, moneda y placeholders dinámicos.
+description: Complete list of PlaceholderAPI placeholders supported by Vault 2.1.0, including balance, baltop, currency, and dynamic placeholders.
 ---
 
 # PlaceholderAPI
 
-Vault 2.1.0 integra dos expansiones de PlaceholderAPI: **Vault2PlaceholderExpansion** y **VaultPlaceholderExpansion**, con más de 25 placeholders para balance, top de jugadores y símbolos de moneda.
+Vault 2.1.0 integrates two PlaceholderAPI expansions: **Vault2PlaceholderExpansion** and **VaultPlaceholderExpansion**, with over 25 placeholders for balance, player leaderboards, and currency symbols.
 
-## Placeholders Registrados
+## Registered Placeholders
 
-| Placeholder | Descripción | Retorno |
+| Placeholder | Description | Return |
 |---|---|---|
-| `%vault_balance%` | Balance del jugador en la moneda por defecto | `double` |
-| `%vault_balance_formatted%` | Balance formateado con símbolo | `String` |
-| `%vault_eco_balance%` | Alias de `%vault_balance%` | `double` |
-| `%vault_eco_balance_formatted%` | Alias de `%vault_balance_formatted%` | `String` |
-| `%vault_eco_balance_fixed%` | Balance con 2 decimales fijos | `String` |
-| `%vault_eco_balance_commas%` | Balance con separadores de miles | `String` |
-| `%vault_eco_balance_short%` | Balance en formato abreviado (1.2K, 3.4M) | `String` |
-| `%vault_currency_symbol%` | Símbolo de la moneda por defecto | `String` |
-| `%vault_balance_<player>%` | Balance de un jugador específico | `double` |
-| `%vault_balance_formatted_<player>%` | Balance formateado de un jugador | `String` |
-| `%vault_ecobalance<0-8>dp%` | Balance con N decimales (0 a 8) | `String` |
-| `%vault_top%` | Lista completa del /baltop (Top 10) | `String` |
-| `%vault_top_<n>%` | Entrada Nª del top: `Nombre - Cantidad` | `String` |
-| `%vault_top_name_<n>%` | Nombre del jugador en la posición N | `String` |
-| `%vault_top_amount_<n>%` | Cantidad en la posición N del top | `String` |
+| `%vault_balance%` | Player balance in the default currency | `double` |
+| `%vault_balance_formatted%` | Formatted balance with symbol | `String` |
+| `%vault_eco_balance%` | Alias of `%vault_balance%` | `double` |
+| `%vault_eco_balance_formatted%` | Alias of `%vault_balance_formatted%` | `String` |
+| `%vault_eco_balance_fixed%` | Balance with 2 fixed decimals | `String` |
+| `%vault_eco_balance_commas%` | Balance with thousands separators | `String` |
+| `%vault_eco_balance_short%` | Abbreviated balance format (1.2K, 3.4M) | `String` |
+| `%vault_currency_symbol%` | Default currency symbol | `String` |
+| `%vault_balance_<player>%` | Balance of a specific player | `double` |
+| `%vault_balance_formatted_<player>%` | Formatted balance of a player | `String` |
+| `%vault_ecobalance<0-8>dp%` | Balance with N decimals (0 to 8) | `String` |
+| `%vault_top%` | Complete /baltop list (Top 10) | `String` |
+| `%vault_top_<n>%` | Nth entry of the top: `Name - Amount` | `String` |
+| `%vault_top_name_<n>%` | Player name at position N | `String` |
+| `%vault_top_amount_<n>%` | Amount at position N of the leaderboard | `String` |
 
-## Ejemplos de Uso
+## Usage Examples
 
 ### Scoreboard
 
 ```yaml
-# Ejemplo en config.yml de un plugin de scoreboard
+# Example in config.yml of a scoreboard plugin
 lines:
-  - "&6&lECONOMÍA"
+  - "&6&lECONOMY"
   - "&fBalance: &e%vault_balance_formatted%"
   - "&fTop 1: &a%vault_top_name_1%"
   - "&f  %vault_top_amount_1%"
@@ -48,18 +48,18 @@ lines:
 ```yaml
 # header:
   left:
-    - "&fDinero: &6%vault_balance_formatted%"
+    - "&fMoney: &6%vault_balance_formatted%"
 ```
 
-### Placeholders Dinámicos por Jugador
+### Dynamic Player-Specific Placeholders
 
 ```yaml
-# Placeholders para tablas y listas:
-- "%vault_balance_Notch%"       # Balance del jugador Notch
-- "%vault_balance_formatted_Notch%"  # Balance formateado de Notch
+# Placeholders for tables and lists:
+- "%vault_balance_Notch%"       # Balance of player Notch
+- "%vault_balance_formatted_Notch%"  # Formatted balance of Notch
 ```
 
-### Decimales Configurables (0-8 dp)
+### Configurable Decimals (0-8 dp)
 
 ```yaml
 # %vault_ecobalance0dp%  → 1500
@@ -67,27 +67,27 @@ lines:
 # %vault_ecobalance4dp%  → 1500.5000
 ```
 
-## Expansiones Internas
+## Internal Expansions
 
 ### Vault2PlaceholderExpansion
-- **Identificador:** `vault2`
-- Gestiona placeholders modernos (`%vault_eco_balance_fixed%`, `%vault_eco_balance_short%`, `%vault_ecobalance<N>dp%`)
+- **Identifier:** `vault2`
+- Manages modern placeholders (`%vault_eco_balance_fixed%`, `%vault_eco_balance_short%`, `%vault_ecobalance<N>dp%`)
 
 ### VaultPlaceholderExpansion
-- **Identificador:** `vault`
-- Placeholders legacy y compatibilidad (`%vault_balance%`, `%vault_top%`, `%vault_balance_<player>%`)
+- **Identifier:** `vault`
+- Legacy placeholders and compatibility (`%vault_balance%`, `%vault_top%`, `%vault_balance_<player>%`)
 
-## Dependencia
+## Dependency
 
-Asegúrate de tener PlaceholderAPI instalado:
+Make sure you have PlaceholderAPI installed:
 
 ```yaml
-# En plugin.yml del servidor:
+# In your server plugin.yml:
 softdepend:
   - PlaceholderAPI
 ```
 
-Registra los placeholders con:
+Register the placeholders with:
 ```
 /papi ecloud download Vault
 ```

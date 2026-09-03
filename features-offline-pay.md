@@ -1,27 +1,27 @@
 ---
-title: Pagos offline
-description: Cola de pagos pendientes para jugadores desconectados con entrega automática al login, comandos de reembolso y logs OFFLINE_PAY_*.
+title: Offline Payments
+description: Pending payment queue for disconnected players with automatic delivery on login, refund commands, and OFFLINE_PAY_* logs.
 ---
 
-# Pagos offline (`OfflinePayQueueService`)
+# Offline Payments (`OfflinePayQueueService`)
 
-Al enviar un `/pay <jugador> <monto>` a un jugador desconectado y `offline-uuid-fallback: true`, en lugar de rechazar la operación, **se descuenta el dinero del emisor inmediatamente** y el pago queda en cola para entregarse cuando el receptor se conecte.
+When sending a `/pay <player> <amount>` to a disconnected player and `offline-uuid-fallback: true`, instead of rejecting the operation, **money is deducted from the sender immediately** and the payment stays queued for delivery when the recipient connects.
 
-Permisos de administración:
-- `vault.offlinepay.view` — Listar la cola (`/vault offlinepay list`, por defecto `op`)
-- `vault.offlinepay.refund` — Reembolsar un pago (`/vault offlinepay refund <id>`, por defecto `op`)
+Admin permissions:
+- `vault.offlinepay.view` — List the queue (`/vault offlinepay list`, default `op`)
+- `vault.offlinepay.refund` — Refund a payment (`/vault offlinepay refund <id>`, default `op`)
 
-## Funcionamiento interno
+## Internal Operation
 
-`OfflinePayQueueService` mantiene:
+`OfflinePayQueueService` maintains:
 
-| Estructura                | Tipo            | Clave              | Valor            |
-|---------------------------|-----------------|--------------------|------------------|
-| `queueById`               | ConcurrentHashMap| `id:Long`          | `QueuedPay`      |
-| `byToUuid`                | ConcurrentHashMap| `to:UUID`          | `List<QueuedPay>`|
-| `idSeq`                   | AtomicLong      | —                  | ID autoincremental |
+| Structure                 | Type            | Key              | Value               |
+|----------------------------|-----------------|------------------|---------------------|
+| `queueById`                | ConcurrentHashMap| `id:Long`        | `QueuedPay`         |
+| `byToUuid`                 | ConcurrentHashMap| `to:UUID`        | `List<QueuedPay>`    |
+| `idSeq`                    | AtomicLong      | —                | Auto-incremental ID |
 
-Persistencia en `plugins/Vault/offline_pay_queue.yml`:
+Persistence in `plugins/Vault/offline_pay_queue.yml`:
 ```yaml
 pending:
   7:
@@ -32,43 +32,43 @@ pending:
     to_name: Player123
     amount: 250.0
     created_at_ms: 1700000000000
-    note: "Deuda semana pasada"
+    note: "Last week's debt"
 ```
 
-### Flujo de encolado
+### Enqueue Flow
 
-1. `PayCommand` detecta receptor offline + `offline-uuid-fallback: true`
-2. `SimpleEconomy.withdrawPlayer(...)` retira inmediatamente del emisor con `TxType.OFFLINE_PAY_SENT` y metadata `queue_id=<id>`
-3. `OfflinePayQueueService.queuePay()` genera `QueuedPay` con ID numérico secuencial
-4. Mensaje al emisor: `Pago de $ 250 en cola para Player123 (ID #7). Se entregará cuando entre.`
+1. `PayCommand` detects offline recipient + `offline-uuid-fallback: true`
+2. `SimpleEconomy.withdrawPlayer(...)` withdraws immediately from the sender with `TxType.OFFLINE_PAY_SENT` and metadata `queue_id=<id>`
+3. `OfflinePayQueueService.queuePay()` generates `QueuedPay` with sequential numeric ID
+4. Message to sender: `Payment of $ 250 queued for Player123 (ID #7). Will be delivered when they log in.`
 
-### Entrega automática al conectarse
+### Automatic Delivery on Connect
 
-Al `PlayerJoinEvent`:
+On `PlayerJoinEvent`:
 ```java
 Bukkit.getScheduler().runTask(plugin, () -> deliverFor(p));
 ```
 
-`deliverFor()` itera todos los pagos pendientes del UUID y por cada uno:
-- `economy.depositPlayer(...)` con `TxType.OFFLINE_PAY_CLAIMED` y nota "from <emisor>"
-- Elimina el registro de `queueById` y `byToUuid`
-- Al finalizar guarda el YAML y envía: `Tienes N pago(s) pendiente(s) entregado(s).`
+`deliverFor()` iterates all pending payments for the UUID and for each one:
+- `economy.depositPlayer(...)` with `TxType.OFFLINE_PAY_CLAIMED` and note "from <sender>"
+- Removes the record from `queueById` and `byToUuid`
+- At the end saves the YAML and sends: `You have N pending payment(s) delivered.`
 
-## Comandos admin
+## Admin Commands
 
 ### `/vault offlinepay list`
-Devuelve todos los pagos pendientes ordenados por `createdAtMs DESC` (más recientes primero). Cada entrada muestra ID, emisor, receptor, moneda, monto, fecha y nota si la hay.
+Returns all pending payments ordered by `createdAtMs DESC` (most recent first). Each entry shows ID, sender, recipient, currency, amount, date, and note if present.
 
 ### `/vault offlinepay refund <id>`
-Reembolsa el pago concreto al emisor:
-1. `queueById.remove(id)` y limpia de `byToUuid`
-2. `economy.depositPlayer()` → `TxType.OFFLINE_PAY_REFUNDED` con motivo `refund queue id=<id>`
-3. Persiste el YAML actualizado
+Refunds the specific payment to the sender:
+1. `queueById.remove(id)` and clears from `byToUuid`
+2. `economy.depositPlayer()` → `TxType.OFFLINE_PAY_REFUNDED` with reason `refund queue id=<id>`
+3. Persists the updated YAML
 
-## Tipos de transacción asociados
+## Associated Transaction Types
 
-| Evento                        | TxType                  |
-|-------------------------------|-------------------------|
-| Pago puesto en cola (retiro emisor) | `OFFLINE_PAY_SENT`     |
-| Receptor reclama al entrar    | `OFFLINE_PAY_CLAIMED`   |
-| Admin reembolsa               | `OFFLINE_PAY_REFUNDED`  |
+| Event                                    | TxType                  |
+|----------------------------------------|-------------------------|
+| Payment queued (sender withdrawal)    | `OFFLINE_PAY_SENT`      |
+| Recipient claims on login              | `OFFLINE_PAY_CLAIMED`   |
+| Admin refunds                          | `OFFLINE_PAY_REFUNDED`  |

@@ -1,65 +1,65 @@
 ---
 title: Languages / i18n
-description: 11 idiomas oficiales soportados en Vault v2.1.0 (en, es, pt, de, fr, nl, pl, ru, hi, zh_CN, zh_TW). Cómo cambiar `config.language`, estructura de messages_xx.yml y traducción custom.
+description: 11 official supported languages in Vault v2.1.0 (en, es, pt, de, fr, nl, pl, ru, hi, zh_CN, zh_TW). How to change `config.language`, structure of messages_xx.yml and custom translation.
 ---
 
 # 🌍 Languages / i18n (v2.1.0)
 
-Vault v2.1.0 viene con 11 archivos de traducción oficiales dentro de `plugins/Vault/messages/`. El lenguaje activo se controla con una sola clave en `config.yml`.
+Vault v2.1.0 ships with 11 official translation files inside `plugins/Vault/messages/`. The active language is controlled by a single key in `config.yml`.
 
 ---
 
-## 1. Los 11 idiomas soportados
+## 1. The 11 supported languages
 
-| Código (poner en `language:`) | Idioma | Archivo físico | Mantenedor / Notas |
+| Code (put in `language:`) | Language | Physical file | Maintainer / Notes |
 | :--- | :--- | :--- | :--- |
-| `en` | 🇬🇧 English (US/UK) | `messages_en.yml` | Idioma base / referencia. Si falta una key en cualquier otro yaml, fallback al `en`. |
-| `es` | 🇪🇸 Español (ES/LA) | `messages_es.yml` | Incluye comandos alias `dinero`, `pagar`, `cofre`, `retirar`, `historial`, `prestamo`. |
-| `pt` | 🇵🇹 Português (PT/BR) | `messages_pt.yml` | BR compat. Preset locale recomendado: `"pt-BR"`. |
-| `de` | 🇩🇪 Deutsch | `messages_de.yml` | Preset locale recomendado: `"eu"` (1.000,00). |
-| `fr` | 🇫🇷 Français | `messages_fr.yml` | Preset locale recomendado: `"fr"` (1 000,00). |
-| `nl` | 🇳🇱 Nederlands | `messages_nl.yml` | Locale preset `"eu"` (punt miles, coma decimal). |
+| `en` | 🇬🇧 English (US/UK) | `messages_en.yml` | Base / reference language. If a key is missing in any other yaml, it falls back to `en`. |
+| `es` | 🇪🇸 Spanish (ES/LA) | `messages_es.yml` | Includes command aliases `dinero`, `pagar`, `cofre`, `retirar`, `historial`, `prestamo`. |
+| `pt` | 🇵🇹 Portuguese (PT/BR) | `messages_pt.yml` | BR compat. Recommended preset locale: `"pt-BR"`. |
+| `de` | 🇩🇪 Deutsch | `messages_de.yml` | Recommended preset locale: `"eu"` (1.000,00). |
+| `fr` | 🇫🇷 Français | `messages_fr.yml` | Recommended preset locale: `"fr"` (1 000,00). |
+| `nl` | 🇳🇱 Nederlands | `messages_nl.yml` | Locale preset `"eu"` (dot thousands, comma decimal). |
 | `pl` | 🇵🇱 Polski | `messages_pl.yml` | Locale preset `"eu"`. |
-| `ru` | 🇷🇺 Русский | `messages_ru.yml` | Cyrillic OK; símbolo ₽ por defecto si lo cambias en `currency.symbol`. |
+| `ru` | 🇷🇺 Русский | `messages_ru.yml` | Cyrillic OK; ₽ symbol by default if you change it in `currency.symbol`. |
 | `hi` | 🇮🇳 हिन्दी | `messages_hi.yml` | Locale preset `"in"` (1,00,000.00 / lakh grouping). |
 | `zh_CN` | 🇨🇳 简体中文 | `messages_zh_CN.yml` | Simplified Chinese. Locale `us`-style (1,000.00). |
 | `zh_TW` | 🇹🇼 繁體中文 | `messages_zh_TW.yml` | Traditional Chinese (Taiwan / HK). |
 
 ---
 
-## 2. Cambiar el idioma activo
+## 2. Change the active language
 
-Edita `plugins/Vault/config.yml`:
+Edit `plugins/Vault/config.yml`:
 
 ```yaml
 # --------------
 # config.yml
 # --------------
 plugin_version: v2.1.0
-language: es           # ← PON AQUÍ EL CÓDIGO
+language: en           # ← PUT THE CODE HERE
 ```
 
-Guarda y ejecuta **cualquiera** de los 3 métodos para recargar:
+Save and run **any** of the 3 reload methods:
 
-| Método | Comando | ¿Recarga messages_xx.yml? | ¿Relee config.yml? |
+| Method | Command | Reloads messages_xx.yml? | Re-reads config.yml? |
 | :--- | :--- | :---: | :---: |
-| ✅ Recarga específica de Vault | `/vault reload` | Sí | Sí |
-| ⚠️ Reload global de Spigot | `/reload confirm` | Sí | Sí (no recomendado, rompe timers de préstamos) |
-| 🔄 Full restart | Parar y volver a arrancar | Sí | Sí (más seguro) |
+| ✅ Vault-specific reload | `/vault reload` | Yes | Yes |
+| ⚠️ Global Spigot reload | `/reload confirm` | Yes | Yes (not recommended, breaks loan timers) |
+| 🔄 Full restart | Stop and start again | Yes | Yes (safest) |
 
-Verás en consola algo como:
+You will see something like this in console:
 ```
-[Vault] Locale: es  → messages_es.yml cargado   (74 keys)
-[Vault] Fallback:    messages_en.yml cargado    (74 keys, para missing keys)
+[Vault] Locale: en  → messages_en.yml loaded   (74 keys)
+[Vault] Fallback:    messages_en.yml loaded    (74 keys, for missing keys)
 ```
 
-> **Nota sobre fallback**: si una clave está mal transcrita o no existe en tu `messages_es.yml`, el plugin usa la que haya en `messages_en.yml` para no mostrar **Missing translation: cmd.common.xxx**.
+> **Note about fallback**: if a key is mistyped or doesn't exist in your `messages_es.yml`, the plugin uses whatever is in `messages_en.yml` so it doesn't show **Missing translation: cmd.common.xxx**.
 
 ---
 
-## 3. Estructura típica de `messages_xx.yml`
+## 3. Typical structure of `messages_xx.yml`
 
-Archivo base `messages_en.yml` (resumen de las secciones):
+Base file `messages_en.yml` (section summary):
 
 ```yaml
 prefix: "&6&l[Vault] &r"
@@ -110,52 +110,52 @@ history:
 
 ---
 
-## 4. Placeholders de traducción (`{key}`)
+## 4. Translation placeholders (`{key}`)
 
-Dentro de cada `messages_xx.yml` puedes usar llaves `{ }` que el plugin reemplaza **en runtime**. Son **sintaxis propia de Vault**, no PlaceholderAPI.
+Inside each `messages_xx.yml` you can use curly braces `{ }` that the plugin replaces **at runtime**. These are **Vault's own syntax**, not PlaceholderAPI.
 
-| Ejemplo de uso | Se reemplaza por |
+| Usage example | Replaced by |
 | :--- | :--- |
-| `{amount}` | Salida de `economy.format(valor)` (incluye símbolo, locale, espacio). |
-| `{player}` | Nombre del jugador objetivo. |
-| `{from}` / `{to}` | Remitente / destinatario en un pay. |
-| `{page}` / `{pages}` | Paginación (vaultop, history, top). |
-| `{wallet}` / `{bank}` / `{total}` | En los mensajes de bank balance. |
-| `{currency}` | Id de la moneda (default, gems, ...) en withdraw note. |
-| `{id}` | Id de préstamo o id de offline-pay. |
+| `{amount}` | Output of `economy.format(value)` (includes symbol, locale, space). |
+| `{player}` | Target player name. |
+| `{from}` / `{to}` | Sender / recipient in a pay. |
+| `{page}` / `{pages}` | Pagination (vaultop, history, top). |
+| `{wallet}` / `{bank}` / `{total}` | In bank balance messages. |
+| `{currency}` | Currency ID (default, gems, ...) in withdraw note. |
+| `{id}` | Loan ID or offline-pay ID. |
 
 ---
 
-## 5. Crear tu propia traducción (custom language)
+## 5. Create your own translation (custom language)
 
-Paso a paso para añadir `messages_it.yml` (italiano, no incluido):
+Step-by-step to add `messages_it.yml` (Italian, not included):
 
-1. Copia el idioma base:
+1. Copy the base language:
    ```
-   copies plugins/Vault/messages/messages_en.yml a plugins/Vault/messages/messages_it.yml
+   copy plugins/Vault/messages/messages_en.yml to plugins/Vault/messages/messages_it.yml
    ```
    (PowerShell: `Copy-Item ...`)
 
-2. Edita `messages_it.yml` y traduce los valores a la derecha de `:`. **No cambies las keys de la izquierda**. ✅:
+2. Edit `messages_it.yml` and translate the values to the right of `:`. **Do not change the keys on the left**. ✅:
    ```yaml
-   # OK: traducir VALUE
-   cmd.common.only_players: "&cQuesto comando si usa solo nel gioco."
-   # ❌ MAL: NO cambies la KEY (la parte izquierda de los :)
-   # cmd.common.solo_giocatori: ...
+   # OK: translate the VALUE
+   cmd.common.only_players: "&cThis command can only be used in-game."
+   # ❌ WRONG: DO NOT change the KEY (the left part of the :)
+   # cmd.common.only_players_italian: ...
    ```
 
-3. Ahora dile a `config.yml` que quieres ese idioma:
+3. Now tell `config.yml` you want that language:
    ```yaml
    language: it
    ```
 
-4. Ejecuta `/vault reload`. Si todo va bien verás:
+4. Run `/vault reload`. If all goes well you'll see:
    ```
    [Vault] Locale: it  → messages_it.yml loaded  (74/74 keys)
    ```
-   Si sale `(68/74 keys, 6 falling back to en)` significa que 6 keys faltan y están cogiendo el texto inglés — revisa typos.
+   If it says `(68/74 keys, 6 falling back to en)` it means 6 keys are missing and it's picking up the English text — check for typos.
 
-5. (Opcional) Ajusta también `currency.locale` para que los separadores concuerden:
+5. (Optional) Also adjust `currency.locale` so the separators match:
    ```yaml
    currency:
      symbol: "€"
@@ -165,32 +165,32 @@ Paso a paso para añadir `messages_it.yml` (italiano, no incluido):
 
 ---
 
-## 6. Colores (`&0` … `&f`, `&l`, `&n`, `&k`)
+## 6. Colors (`&0` … `&f`, `&l`, `&n`, `&k`)
 
-Vault usa el antiguo **color code de Bukkit** con `&`. También admite **hex codes de Paper** (`&#RRGGBB` si tu servidor es Paper 1.16.5+).
+Vault uses the old Bukkit **color codes** with `&`. It also supports **Paper hex codes** (`&#RRGGBB` if your server is Paper 1.16.5+).
 
-Lista rápida (pon `&` + carácter):
+Quick reference (put `&` + character):
 
-| Código | Color | Código | Estilo |
+| Code | Color | Code | Style |
 | :--- | :--- | :--- | :--- |
-| `&0` | Negro | `&k` | Obfuscado (caótico) |
-| `&1` | Azul oscuro | `&l` | **Negrita** |
-| `&2` | Verde oscuro | `&m` | ~~Tachado~~ |
-| `&3` | Cian oscuro | `&n` | Subrayado |
-| `&4` | Rojo oscuro | `&o` | Cursiva |
-| `&5` | Morado | `&r` | Reset (quita color/estilo) |
-| `&6` | Dorado | | |
-| `&7` | Gris claro | | |
-| `&8` | Gris oscuro | | |
-| `&9` | Azul | | |
-| `&a` | Verde | | |
-| `&b` | Cian | | |
-| `&c` | Rojo | | |
-| `&d` | Rosa | | |
-| `&e` | Amarillo | | |
-| `&f` | Blanco | | |
+| `&0` | Black | `&k` | Obfuscated (magic) |
+| `&1` | Dark Blue | `&l` | **Bold** |
+| `&2` | Dark Green | `&m` | ~~Strikethrough~~ |
+| `&3` | Dark Aqua | `&n` | Underline |
+| `&4` | Dark Red | `&o` | Italic |
+| `&5` | Purple | `&r` | Reset (removes color/style) |
+| `&6` | Gold | | |
+| `&7` | Gray | | |
+| `&8` | Dark Gray | | |
+| `&9` | Blue | | |
+| `&a` | Green | | |
+| `&b` | Aqua | | |
+| `&c` | Red | | |
+| `&d` | Pink | | |
+| `&e` | Yellow | | |
+| `&f` | White | | |
 
-Ejemplo:
+Example:
 ```yaml
 plugin:
   reloaded: "&a✔ Vault reloaded &7(language: &e{lang}&7)"
@@ -198,7 +198,7 @@ plugin:
 
 ---
 
-## 7. Checklist: cambiar idioma de EN → ES (rápido)
+## 7. Checklist: change language from EN → ES (quick)
 
 ```yaml
 # config.yml
@@ -213,8 +213,8 @@ currency:
 
 ```
 /vault reload
-/eco give TuNombre 1234.56
+/eco give YourName 1234.56
 /balance
 ```
 
-Deberías ver: `Tu balance: 1.234,56 €` — enhorabuena, i18n funcionando.
+You should see: `Your balance: 1.234,56 €` — congratulations, i18n is working.

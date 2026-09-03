@@ -1,79 +1,79 @@
 # Vault v2.1 · Wiki
 
 - 🏠 **[Home](Home)**
-- 🚀 **[Primera instalación](First-Install)**
+- 🚀 **[First Install](First-Install)**
 
 ---
 
-## 🆔 Para principiantes
+## 🆔 For Beginners
 
 - [Getting Started](Beginners-Getting-Started)
-- [FAQ básica](Beginners-Faq-Basics)
+- [Basic FAQ](Beginners-Faq-Basics)
 
 ---
 
-## 💵 Moneda & formato
+## 💵 Currency & Format
 
-- [Formatos y localización](Currency-Format)
-- [Multi-moneda](Currency-Multi-Currency)
-- [Abreviación (k / M / B / T)](Currency-Abbreviation)
-
----
-
-## ⌨️ Comandos & permisos
-
-- [Lista completa de comandos](Commands)
-- [Lista completa de permisos](Permissions)
-- [Referencia config.yml](Config-Reference)
-- [Idiomas soportados](Languages)
-- [Actualizaciones Modrinth](Updater)
+- [Formats and Localization](Currency-Format)
+- [Multi-currency](Currency-Multi-Currency)
+- [Abbreviation (k / M / B / T)](Currency-Abbreviation)
 
 ---
 
-## 📦 Características económicas
+## ⌨️ Commands & Permissions
 
-- 💰 **[Pagos entre jugadores](Features-Player-Pay)**
-- 🏦 **[Sistema Bancario](Features-Bank)** *(Interés / Impuesto / GUI Quick Picks)*
-- 💵 **[Billetes físicos](Features-Physical-Notes)** *(Anti-dupe HMAC-SHA256, PDC + lore fallback)*
-- 🏦 **[Préstamos](Features-Loans)** *(Cuotas, penalizaciones morosos)*
-- 📜 **[Historial de transacciones](Features-Transactions)** *(GUI 45 slots + JSON diario + MySQL)*
-- 📊 **[Top de jugadores](Features-Top-Players)** *(Caché asíncrono)*
-- ⏸️ **[Pagos offline](Features-Offline-Pay)** *(Claim cuando se conectan)*
-- 💳 **[Cobros / Solicitudes de pago](Features-Charge-Requests)**
-- 🔔 **[Webhook Discord](Features-Discord-Webhook)** *(Alertas en 11 idiomas)*
+- [Complete Command List](Commands)
+- [Complete Permission List](Permissions)
+- [config.yml Reference](Config-Reference)
+- [Supported Languages](Languages)
+- [Modrinth Updates](Updater)
+
+---
+
+## 📦 Economic Features
+
+- 💰 **[Player-to-Player Payments](Features-Player-Pay)**
+- 🏦 **[Bank System](Features-Bank)** *(Interest / Tax / GUI Quick Picks)*
+- 💵 **[Physical Notes](Features-Physical-Notes)** *(HMAC-SHA256 anti-dupe, PDC + lore fallback)*
+- 🏦 **[Loans](Features-Loans)** *(Installments, late penalties)*
+- 📜 **[Transaction History](Features-Transactions)** *(45-slot GUI + daily JSON + MySQL)*
+- 📊 **[Top Players](Features-Top-Players)** *(Async cache)*
+- ⏸️ **[Offline Payments](Features-Offline-Pay)** *(Claim when they connect)*
+- 💳 **[Charges / Payment Requests](Features-Charge-Requests)**
+- 🔔 **[Discord Webhook](Features-Discord-Webhook)** *(Alerts in 11 languages)*
 
 ---
 
 ## ❓ FAQ & Troubleshooting
 
-- [Errores de instalación](Faq-Installation-Errors)
-- [Jugadores no pueden pagar](Faq-Players-Cant-Pay)
-- [Balances se borran al reiniciar](Faq-Balances-Reset)
-- [El banco no paga intereses](Faq-Bank-Interest-Disabled)
-- [Billetes inválidos / expirados](Faq-Physical-Note-Invalid)
-- [**Troubleshooting completo paso a paso**](Other-Troubleshooting)
+- [Installation Errors](Faq-Installation-Errors)
+- [Players Can't Pay](Faq-Players-Cant-Pay)
+- [Balances Wiped on Restart](Faq-Balances-Reset)
+- [Bank Doesn't Pay Interest](Faq-Bank-Interest-Disabled)
+- [Invalid / Expired Notes](Faq-Physical-Note-Invalid)
+- [**Complete Step-by-Step Troubleshooting**](Other-Troubleshooting)
 
 ---
 
-## 🌐 Multi-mundo
+## 🌐 Multi-world
 
-- [Balances separados por mundo](Multiworld-World-Balances)
-- [Migración desde EssentialsX](Multiworld-Migration-Essentials)
+- [Separate Balances Per World](Multiworld-World-Balances)
+- [Migration from EssentialsX](Multiworld-Migration-Essentials)
 
 ---
 
-## 🤝 Compatibilidad
+## 🤝 Compatibility
 
 - [PlaceholderAPI (25+ placeholders)](Compatibility-Placeholders)
-- [SkinsRestorer · Cabezas GUI](Compatibility-Skinsrestorer)
+- [SkinsRestorer · GUI Heads](Compatibility-Skinsrestorer)
 - [LuckPerms](Compatibility-Luckperms)
 - [MySQL / HikariCP](Compatibility-Mysql)
 
 ---
 
-## 🧩 Scripting & integración
+## 🧩 Scripting & Integration
 
-- [Placeholders · ejemplos scoreboard / tab](Scripting-Placeholders)
+- [Placeholders · scoreboard / tab examples](Scripting-Placeholders)
 
 ---
 
@@ -81,14 +81,14 @@
 
 - **Java API**
   - [Getting Started](Dev-Java-Getting-Started)
-  - [Eventos y transacciones](Dev-Java-Tx-Events)
-  - [Hooks con SimpleEconomy](Dev-Java-Simple-Economy-Hooks)
+  - [Events and Transactions](Dev-Java-Tx-Events)
+  - [SimpleEconomy Hooks](Dev-Java-Simple-Economy-Hooks)
 - [Skript](Dev-Skript)
-- [Contribuir · Build Maven dual](Dev-Contribute)
+- [Contribute · Dual Maven Build](Dev-Contribute)
 
 ---
 
-## 🧰 Otros
+## 🧰 Other
 
 - [📝 Changelog v2.1.0](Other-Changelog)
-- [🛟 Soporte](Other-Support)
+- [🛟 Support](Other-Support)

@@ -1,15 +1,15 @@
 ---
-title: Los jugadores no pueden pagar
-description: Diagnóstico paso a paso por qué /pay no funciona: permisos, límites, jugador offline, saldo insuficiente, modo chat cancel.
+title: Players Cannot Pay
+description: Step-by-step diagnosis of why /pay does not work: permissions, limits, offline player, insufficient balance, chat mode cancel.
 ---
 
-# FAQ: jugadores no pueden pagar (`/pay`)
+# FAQ: Players Cannot Pay (`/pay`)
 
-## 1. `pay.no_permission` al escribir `/pay`
+## 1. `pay.no_permission` when typing `/pay`
 
-El jugador no tiene el permiso `vault.pay`.
+The player does not have the `vault.pay` permission.
 
-**Comprueba con LuckPerms (ejemplo)**:
+**Check with LuckPerms (example)**:
 ```
 /lp user Notch info
 /lp group default permission set vault.pay true
@@ -17,25 +17,25 @@ El jugador no tiene el permiso `vault.pay`.
 /lp group default permission set vault.loan true
 ```
 
-Por defecto en `plugin.yml` vienen:
+By default in `plugin.yml` these are:
 ```yaml
 vault.balance: default=true
 vault.pay:     default=true
 vault.loan:    default=true
 ```
-Si tu plugin de permisos sobreescribe `default: true` → debes reasignarlos manualmente.
+If your permission plugin overrides `default: true` → you must reassign them manually.
 
-## 2. `pay.invalid_amount` al escribir el monto
+## 2. `pay.invalid_amount` when entering the amount
 
-El monto no se parseó como double positivo. `ChatInputSanitizer.parsePositiveDouble` rechaza:
-- Negativos (`/pay Notch -100`)
-- Cero
-- Caracteres no numéricos (`/pay Notch cien`)
-- Dobles separadores decimales (`/pay Notch 1.5.7`)
+The amount was not parsed as a positive double. `ChatInputSanitizer.parsePositiveDouble` rejects:
+- Negatives (`/pay Notch -100`)
+- Zero
+- Non-numeric characters (`/pay Notch onehundred`)
+- Double decimal separators (`/pay Notch 1.5.7`)
 
 ## 3. `pay.amount_too_small` / `pay.amount_too_large`
 
-Se violaron los límites globales:
+Global limits were violated:
 
 ```yaml
 pay_limits:
@@ -43,48 +43,48 @@ pay_limits:
   max: 100000
 ```
 
-`PayCommand.java:110-116` compara sin bypass primero. Para que un rango de usuarios ignore los límites:
-- `vault.pay.bypass_min` → ignora el mínimo
-- `vault.pay.bypass_max` → ignora el máximo
-- El Charge flow también acepta el comodín `vault.pay.bypass_limits`
+`PayCommand.java:110-116` compares first without bypass. To make a user rank ignore limits:
+- `vault.pay.bypass_min` → ignores the minimum
+- `vault.pay.bypass_max` → ignores the maximum
+- The Charge flow also accepts the wildcard `vault.pay.bypass_limits`
 
 ## 4. `pay.not_enough_money`
 
-El emisor no tiene suficiente saldo en ese mundo/moneda. El chequeo ocurre DESPUÉS de los límites:
+The sender does not have enough balance in that world/currency. The check happens AFTER the limits:
 
 ```java
 double senderBalance = se.getBalance(cid, player, worldName);
 if (senderBalance < amount) { player.sendMessage("pay.not_enough_money"); return; }
 ```
 
-Usa `/balance` para verificar. Si usas multi-mundo, comprueba que estén en el mundo correcto y no en uno separado.
+Use `/balance` to verify. If you use multi-world, check that they are in the correct world and not in a separate one.
 
-## 5. `pay.player_offline` al pagar a alguien desconectado
+## 5. `pay.player_offline` when paying someone who is disconnected
 
-Hay 2 escenarios:
+There are 2 scenarios:
 
-### Escenario A — receptor desconocido + `offline-uuid-fallback: false`
-Respuesta directa: el jugador jamás se ha visto y la config prohíbe UUIDs offline. Solución: `config.yml → offline-uuid-fallback: true`.
+### Scenario A — unknown recipient + `offline-uuid-fallback: false`
+Direct response: the player has never been seen and the config forbids offline UUIDs. Solution: `config.yml → offline-uuid-fallback: true`.
 
-### Escenario B — receptor visto pero desconectado
-`PayCommand.java:158` comprueba:
+### Scenario B — recipient seen but disconnected
+`PayCommand.java:158` checks:
 ```java
 if (!(economy instanceof SimpleEconomy) || offlinePay == null) {
     player.sendMessage("pay.player_offline"); return;
 }
 ```
-Si estás usando backend MySQL y la inyección de `OfflinePayQueueService` falló en `VaultPlugin.onEnable()`, este mensaje aparece. Comprueba el log de arranque por errores previos.
+If you are using MySQL backend and the `OfflinePayQueueService` injection failed in `VaultPlugin.onEnable()`, this message appears. Check the startup log for previous errors.
 
-## 6. El menú `/pay` no abre o no muestra cabezas
+## 6. The `/pay` menu does not open or does not show heads
 
-Causas típicas:
-- `pay_menu.size` no es múltiplo de 9 → el servicio lo fuerza a 27.
-- Tamaño demasiado pequeño y no caben jugadores → en el main loop se corta al alcanzar `size`.
-- Jugadores con `hide from player list` (Essentials vanish) siguen apareciendo en `Bukkit.getOnlinePlayers()`; haz `/pay <nombre>` directo si no lo ves.
-- SkinsRestorer no instalado → las cabezas caen al fallback `setOwningPlayer` de Bukkit (skin Steve/Alex).
+Typical causes:
+- `pay_menu.size` is not a multiple of 9 → the service forces it to 27.
+- Size too small and players don't fit → in the main loop it cuts off when `size` is reached.
+- Players with `hide from player list` (Essentials vanish) still appear in `Bukkit.getOnlinePlayers()`; use `/pay <name>` directly if you don't see them.
+- SkinsRestorer not installed → heads fall back to Bukkit's `setOwningPlayer` (Steve/Alex skin).
 
-## 7. Modo chat se queda colgado y no acepta cantidades
+## 7. Chat mode hangs and does not accept amounts
 
-Un flujo de `ChargeRequestService` o préstamos sigue abierto. Escribe **`cancel`** o **`cancelar`** (palabras configurables en `pay.prompt.cancel_words`) y reintenta.
+A `ChargeRequestService` or loans flow is still open. Type **`cancel`** or **`cancelar`** (configurable words in `pay.prompt.cancel_words`) and try again.
 
-Otra vía: el jugador salió del servidor sin cerrar la ventana y al volver sigue en `awaitingAmount`. Escribe `/pay cancel` para limpiar.
+Another way: the player left the server without closing the window and upon returning is still in `awaitingAmount`. Type `/pay cancel` to clear it.

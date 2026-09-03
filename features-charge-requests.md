@@ -1,32 +1,32 @@
 ---
-title: Cobros clickables (charge requests)
-description: Solicitudes de pago clickables enviadas por chat, persistencia en MySQL o memoria, y límite max_on_join al login.
+title: Clickable Charge Requests
+description: Clickable payment requests sent via chat, MySQL or in-memory persistence, and max_on_join limit at login.
 ---
 
-# Cobros clickables (Charge requests)
+# Clickable Charge Requests
 
-A diferencia del **pago directo** (el emisor envía dinero), el **charge request** (solicitud de cobro) envía al objetivo un mensaje clickable para que **él** haga el pago. Útil para tiendas, eventos o que un novato pida dinero sin tocar el comando `/pay`.
+Unlike **direct payment** (sender sends money), the **charge request** (payment request) sends the target a clickable message so that **they** make the payment. Useful for shops, events, or for a newcomer to request money without touching the `/pay` command.
 
-Se inicia desde:
-- Submenú jugador → **Charge** (Redstone) → flujo chat para introducir monto
-- O vía API interna `ChargeRequestService.startRequest(sender, target)`
+Initiated from:
+- Player sub-menu → **Charge** (Redstone) → chat flow to enter amount
+- Or via internal API `ChargeRequestService.startRequest(sender, target)`
 
-## Flujo de cobro online
+## Online Charge Flow
 
-Si el receptor está conectado, recibe un `TextComponent` spigot con:
-- `ClickEvent.Action.RUN_COMMAND` → `/pay <solicitante> <monto>`
-- `HoverEvent.Action.SHOW_TEXT` → detalles
+If the recipient is connected, they receive a Spigot `TextComponent` with:
+- `ClickEvent.Action.RUN_COMMAND` → `/pay <requester> <amount>`
+- `HoverEvent.Action.SHOW_TEXT` → details
 
-El solicitante ve confirmación `pay.request.sent`; si el destinatario pulsa y tiene dinero suficiente, la `TxRecord` se graba como `CHARGE_PAID`.
+The requester sees `pay.request.sent` confirmation; if the recipient clicks and has enough money, the `TxRecord` is written as `CHARGE_PAID`.
 
-## Persistencia de cobros offline
+## Offline Charge Persistence
 
-Si el receptor está desconectado, la petición NO se pierde. El almacenamiento elegido depende de `storage.use_mysql`:
+If the recipient is disconnected, the request is NOT lost. The chosen storage depends on `storage.use_mysql`:
 
-| Modo            | Almacén                                    | Clase / tabla                     |
-|-----------------|-------------------------------------------|-----------------------------------|
-| Sin MySQL       | `ConcurrentHashMap<String,List<PendingRequest>>` en RAM (se pierde al reiniciar) | `pendingByRecipient` |
-| Con MySQL       | Tabla `vault_charge_requests` en disco    | `Database.addChargeRequest()`     |
+| Mode        | Store                                                  | Class / Table                    |
+|-------------|--------------------------------------------------------|----------------------------------|
+| No MySQL    | `ConcurrentHashMap<String,List<PendingRequest>>` in RAM (lost on restart) | `pendingByRecipient` |
+| With MySQL  | `vault_charge_requests` table on disk                  | `Database.addChargeRequest()`    |
 
 ```sql
 vault_charge_requests
@@ -38,32 +38,32 @@ vault_charge_requests
    INDEX idx_vcr_recipient(recipient)
 ```
 
-Cuando se habilita MySQL y la escritura falla por SQLException, hay **fallback silencioso a memoria** para no perder la petición.
+When MySQL is enabled and the write fails due to SQLException, there is **silent in-memory fallback** so the request is not lost.
 
-## Entrega al hacer login: `max_on_join`
+## Delivery on Login: `max_on_join`
 
-`PlayerJoinEvent` → `ChargeRequestService.onJoin()` entrega los cobros pendientes pero **nunca más de `pay_pending.max_on_join`** por sesión:
+`PlayerJoinEvent` → `ChargeRequestService.onJoin()` delivers pending charges but **never more than `pay_pending.max_on_join`** per session:
 
 ```yaml
 pay_pending:
-  max_on_join: 5   # 5 cobros por login máximo
+  max_on_join: 5   # max 5 charges per login
 ```
 
-Si hay más pendientes:
-- Modo memoria: los N primeros se eliminan; el resto se re-inserta en `pendingByRecipient`
-- Modo MySQL: se borran de la tabla solo los `fetchAndDeletePendingRequests(recipient, limit)` entregados; los demás esperan al próximo login
+If more are pending:
+- Memory mode: first N are removed; the rest are re-inserted into `pendingByRecipient`
+- MySQL mode: only those delivered by `fetchAndDeletePendingRequests(recipient, limit)` are deleted from the table; others wait for the next login
 
-Para cada cobro entregado el jugador ve:
+For each delivered charge the player sees:
 ```
-Tienes 12 cobro(s) pendiente(s).
-[Mostrando 5/12 - el resto llegará en tu siguiente conexión]
-[Cobro] Pulsa AQUÍ para pagar $ 500 a TiendaNPC
+You have 12 pending charge(s).
+[Showing 5/12 - the rest will arrive on your next login]
+[Charge] Click HERE to pay $ 500 to ShopNPC
 ```
 
-## Cancelación y chat input
+## Cancellation and Chat Input
 
-Durante la introducción del monto por chat (antes de enviar la solicitud):
-- Escribir `cancel` o `cancelar` aborta (configurable: `pay.prompt.cancel_words`)
-- Se aplican los límites `pay_limits.min / max` — bypass con `vault.pay.bypass_*`
+During amount input via chat (before sending the request):
+- Typing `cancel` or `cancelar` aborts (configurable: `pay.prompt.cancel_words`)
+- `pay_limits.min / max` limits apply — bypass with `vault.pay.bypass_*`
 
-El comando `/pay cancel` (y alias cancelar) cancela directamente la sesión activa.
+The command `/pay cancel` (and alias cancelar) directly cancels the active session.

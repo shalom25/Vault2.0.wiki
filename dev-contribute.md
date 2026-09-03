@@ -1,54 +1,54 @@
 ---
 title: Contribute
-description: Setup Maven, perfiles legacy/modern (Java 17/21), reglas i18n 11 idiomas, regla de prefix + espacio, notas HMAC.
+description: Maven setup, legacy/modern profiles (Java 17/21), i18n rules for 11 languages, prefix + space rule, HMAC notes.
 ---
 
-# Contribuir a Vault 2.1.0
+# Contributing to Vault 2.1.0
 
-Guía para desarrolladores que quieren contribuir al proyecto.
+Guide for developers who want to contribute to the project.
 
-## Requisitos
+## Requirements
 
 - Git
-- JDK 17 (perfil legacy) + JDK 21 (perfil modern)
-- Maven 3.9+ (via Maven Wrapper incluido)
-- Spigot BuildTools (para servidores 1.8.8 a 1.21)
+- JDK 17 (legacy profile) + JDK 21 (modern profile)
+- Maven 3.9+ (via included Maven Wrapper)
+- Spigot BuildTools (for servers 1.8.8 to 1.21)
 
-## Clonar Repositorio
+## Clone Repository
 
 ```bash
-git clone https://github.com/tuorg/Vault.git
+git clone https://github.com/yourorg/Vault.git
 cd Vault
 ```
 
-## Compilar con Maven Wrapper
+## Build with Maven Wrapper
 
-Vault incluye **perfiles Maven** para builds duales (Java 17 legacy + Java 21 modern).
+Vault includes **Maven profiles** for dual builds (Java 17 legacy + Java 21 modern).
 
-| Perfil | Java Target | Minecraft | Comando |
+| Profile | Java Target | Minecraft | Command |
 |---|---|---|---|
 | `legacy` | 17 | 1.8.8 - 1.20.4 | `mvnw -DskipTests package -P legacy` |
 | `modern` | 21 | 1.20.5 - 1.21+ | `mvnw -DskipTests package -P modern` |
-| `all` | ambos | completo | `mvnw -DskipTests package -P all` |
+| `all` | both | complete | `mvnw -DskipTests package -P all` |
 
 ```bash
-# Build legacy (1.8.x - 1.20.x con Java 17)
+# Legacy build (1.8.x - 1.20.x with Java 17)
 ./mvnw clean package -DskipTests -P legacy
-# Salida: target/Vault-2.1.0-legacy.jar
+# Output: target/Vault-2.1.0-legacy.jar
 
-# Build modern (1.20.5+ con Java 21)
+# Modern build (1.20.5+ with Java 21)
 ./mvnw clean package -DskipTests -P modern
-# Salida: target/Vault-2.1.0-modern.jar
+# Output: target/Vault-2.1.0-modern.jar
 
-# Build completo (los dos jars)
+# Full build (both jars)
 ./mvnw clean package -DskipTests -P all
 ```
 
-## Perfiles Maven (pom.xml)
+## Maven Profiles (pom.xml)
 
 ```xml
 <profiles>
-    <!-- Java 17 para versiones legacy -->
+    <!-- Java 17 for legacy versions -->
     <profile>
         <id>legacy</id>
         <properties>
@@ -59,7 +59,7 @@ Vault incluye **perfiles Maven** para builds duales (Java 17 legacy + Java 21 mo
         </properties>
     </profile>
 
-    <!-- Java 21 para versiones modern -->
+    <!-- Java 21 for modern versions -->
     <profile>
         <id>modern</id>
         <properties>
@@ -72,20 +72,20 @@ Vault incluye **perfiles Maven** para builds duales (Java 17 legacy + Java 21 mo
 </profiles>
 ```
 
-## Ejecutar Tests
+## Run Tests
 
 ```bash
 ./mvnw test -P legacy
 
-# Cobertura
+# Coverage
 ./mvnw test jacoco:report -P legacy
 ```
 
-## Reglas i18n (11 idiomas)
+## i18n Rules (11 languages)
 
-Vault soporta 11 idiomas oficiales. Cada nuevo mensaje **debe** agregarse a los 11 archivos `messages_xx.yml`:
+Vault supports 11 official languages. Each new message **must** be added to all 11 `messages_xx.yml` files:
 
-| Archivo | Idioma | Código |
+| File | Language | Code |
 |---|---|---|
 | `messages_en.yml` | English | en |
 | `messages_es.yml` | Español | es |
@@ -99,128 +99,128 @@ Vault soporta 11 idiomas oficiales. Cada nuevo mensaje **debe** agregarse a los 
 | `messages_ko.yml` | 한국어 | ko |
 | `messages_ar.yml` | العربية | ar |
 
-### Ejemplo de mensaje nuevo
+### Example new message
 
 ```yaml
 # messages_en.yml
 cmd.pay.success: "&aYou sent %amount% to %player%"
 cmd.pay.received: "&a%player% sent you %amount%"
 
-# messages_es.yml (OBLIGATORIO, si faltas falla build)
+# messages_es.yml (REQUIRED, build fails if missing)
 cmd.pay.success: "&aEnviaste %amount% a %player%"
 cmd.pay.received: "&a%player% te envió %amount%"
 ```
 
-Si tu PR toca mensajes y **faltan** traducciones en los 11 idiomas, el CI falla con `I18nLinter: 4 messages missing`.
+If your PR touches messages and translations are **missing** in all 11 languages, CI fails with `I18nLinter: 4 messages missing`.
 
-## Regla: Prefix + Espacio
+## Rule: Prefix + Space
 
-Todo mensaje enviado por chat **NUNCA** concatena el prefijo manualmente. Usa `messages.prefixed(key)`:
+Every chat message sent **NEVER** concatenates the prefix manually. Use `messages.prefixed(key)`:
 
 ```java
-// ❌ MAL
-player.sendMessage("[Vault] " + message);      // No - causa "Textos pegados al prefix"
+// ❌ WRONG
+player.sendMessage("[Vault] " + message);      // No - causes "Text stuck to the prefix"
 
-// ✅ BIEN - Messages API gestiona el espacio automáticamente
+// ✅ CORRECT - Messages API manages the space automatically
 player.sendMessage(messages.prefixed("cmd.pay.success", amount, target));
 ```
 
 ```java
-// Implementación en Messages.java:
+// Implementation in Messages.java:
 public String prefixed(String key, Object... args) {
     String prefix = get("prefix");              // "[Vault]"
-    String body = format(key, args);            // "Enviaste $50 a Notch"
-    return prefix + " " + body;                 // ✅ espacio correcto siempre
+    String body = format(key, args);            // "You sent $50 to Notch"
+    return prefix + " " + body;                 // ✅ correct space always
 }
 ```
 
-## Regla: No `StringBuilder` sin `colorize()` + `format()`
+## Rule: No `StringBuilder` without `colorize()` + `format()`
 
 ```java
-// ❌ MAL - colores sin renderizar en billetes
+// ❌ WRONG - unrendered colors in bank notes
 ItemMeta meta = ...;
-meta.setLore(List.of(economy.format(monto)));
+meta.setLore(List.of(economy.format(amount)));
 
-// ✅ BIEN
-String linea = colorize(economy.format(monto));
-meta.setLore(List.of(linea));
+// ✅ CORRECT
+String line = colorize(economy.format(amount));
+meta.setLore(List.of(line));
 ```
 
-## HMAC Anti-Dupe (Notas)
+## HMAC Anti-Dupe (Notes)
 
-**Importante** al tocar billetes físicos (PDC Paper / ItemMeta legacy).
+**Important** when touching physical bank notes (PDC Paper / legacy ItemMeta).
 
-El billete **no** es solo lore. Tiene firma HMAC-SHA256 de 5 campos:
+The bank note is **not** just lore. It has an HMAC-SHA256 signature over 5 fields:
 
 ```
-1) uuid     (UUID.random único)
+1) uuid     (unique UUID.random)
 2) amount   (BigDecimal)
 3) currency (String)
-4) owner    (UUID que lo creó)
+4) owner    (UUID that created it)
 5) issuedAt (epoch ms)
 ```
 
-Se firma con `Vault.hmacSecret` desde `config.yml`:
+It is signed with `Vault.hmacSecret` from `config.yml`:
 
 ```java
-// Ejemplo firma HMAC:
+// Example HMAC signature:
 String payload = uuid + "|" + amount + "|" + currency + "|" + owner + "|" + issuedAt;
 Mac hmac = Mac.getInstance("HmacSHA256");
 hmac.init(new SecretKeySpec(secret.getBytes(), "HmacSHA256"));
 String signature = Base64.encode(hmac.doFinal(payload.getBytes()));
 ```
 
-Al canjear:
+On redemption:
 
 ```java
 if (!verifyHmac(reconstructedPayload, signatureFromLoreOrPDC)) {
-    throw new NoteTamperedException("BILLETE FALSIFICADO");
+    throw new NoteTamperedException("COUNTERFEIT NOTE");
 }
 ```
 
-### ⚠ No cambies el orden de los 5 campos
+### ⚠ Do not change the order of the 5 fields
 
-Si añades un campo y el firmante sigue firmando 5 campos pero el validador espera 6, `HMAC lore mismatch (5 campos vs 6)` y todos los billetes existentes se invalidan. Para añadir campos, usa la versión HMAC:
+If you add a field and the signer still signs 5 fields but the validator expects 6, `HMAC lore mismatch (5 fields vs 6)` and all existing notes become invalid. To add fields, use the HMAC version:
 
 ```yaml
 hmac:
-  version: 2       # v1 = 5 campos, v2 = 6 (nuevo campo)
-  migration: true  # acepta ambos durante 1 mes
+  version: 2       # v1 = 5 fields, v2 = 6 (new field)
+  migration: true  # accepts both for 1 month
 ```
 
 ## Pull Request Checklist
 
-- [ ] `mvnw -DskipTests package -P legacy` compila OK
-- [ ] `mvnw -DskipTests package -P modern` compila OK
-- [ ] `mvnw test` pasa
-- [ ] Mensajes agregados en los 11 `messages_xx.yml`
-- [ ] No concatenar prefijos manualmente; usar `messages.prefixed()`
-- [ ] Billetes nuevos pasan por HMAC correcto (5 campos)
-- [ ] Usar `colorize(economy.format(...))` en lore de items
-- [ ] DB schema si cambias: migración Flyway nueva en `src/main/resources/db/migration/`
-- [ ] Registro de logs en changelog propio del PR
+- [ ] `mvnw -DskipTests package -P legacy` compiles OK
+- [ ] `mvnw -DskipTests package -P modern` compiles OK
+- [ ] `mvnw test` passes
+- [ ] Messages added in all 11 `messages_xx.yml`
+- [ ] Do not manually concatenate prefixes; use `messages.prefixed()`
+- [ ] New notes go through correct HMAC (5 fields)
+- [ ] Use `colorize(economy.format(...))` in item lore
+- [ ] DB schema if changed: new Flyway migration in `src/main/resources/db/migration/`
+- [ ] Changelog entry for the PR
 
 ## HMAC Secret Rotation
 
 ```yaml
 # config.yml
 hmac:
-  secret: "CAMBIA_ESTE_STRING_POR_UNO_SEGURO_DE_32_BYTES"
+  secret: "CHANGE_THIS_STRING_TO_A_SECURE_32_BYTE_ONE"
   rotate_in_progress: false
-  previous_secret: ""   # Cuando rotes, pon el viejo aquí durante 30 días
+  previous_secret: ""   # When rotating, put the old one here for 30 days
 ```
 
 ```bash
-# Generar clave segura:
+# Generate secure key:
 python -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 ## IDE Setup
 
-Importa el proyecto como **Maven project** en IntelliJ / Eclipse / VSCode.
+Import the project as a **Maven project** in IntelliJ / Eclipse / VSCode.
 
 ```
 File → Open... → pom.xml
-Maven → Profiles → activa 'legacy' por defecto
+Maven → Profiles → enable 'legacy' by default
 Run → Edit Config → 'Bukkit' with 1.20.4 server for test
 ```

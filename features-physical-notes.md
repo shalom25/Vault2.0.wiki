@@ -1,79 +1,79 @@
 ---
-title: Billetes físicos
-description: Retira dinero como ítems PAPER con firma criptográfica HMAC-SHA256 anti-duplicado. Soporte PersistentDataContainer 1.14+ y lore legacy.
+title: Physical Notes
+description: Withdraw money as PAPER items with HMAC-SHA256 anti-duplicate cryptographic signature. PersistentDataContainer support 1.14+ and legacy lore.
 ---
 
-# Billetes físicos (`/vault withdraw`)
+# Physical Notes (`/vault withdraw`)
 
-Convierte saldo digital en **ítems físicos de papel** canjeables. Cada billete lleva una **firma HMAC-SHA256** que hace inviable la duplicación por NBT / plugins externos.
+Converts digital balance into **redeemable physical paper items**. Each note carries an **HMAC-SHA256 signature** that makes duplication via NBT / external plugins infeasible.
 
-## Retirar billetes
+## Withdrawing Notes
 
 ```
-/vault withdraw <monto>
+/vault withdraw <amount>
 ```
 
-Permiso requerido: `vault.withdraw` (por defecto `true`).
+Required permission: `vault.withdraw` (default `true`).
 
-El flujo:
-1. Valida monto positivo y retira del wallet con `TxType.NOTE_WITHDRAW`
-2. Genera `noteId` aleatorio de 16 caracteres hex (UUID truncado)
-3. Construye un `ItemStack` de `Material.PAPER` con display name + lore i18n
-4. Almacena metadatos firmados y entrega el ítem al jugador
+Flow:
+1. Validates positive amount and withdraws from wallet with `TxType.NOTE_WITHDRAW`
+2. Generates a random 16-char hex `noteId` (truncated UUID)
+3. Builds an `ItemStack` of `Material.PAPER` with display name + i18n lore
+4. Stores signed metadata and delivers the item to the player
 
-## Almacenamiento seguro — doble capa
+## Secure Storage — Dual Layer
 
-### Capa 1: PersistentDataContainer (1.14+)
+### Layer 1: PersistentDataContainer (1.14+)
 
-Si la API de `NamespacedKey` + `PersistentDataContainer` está disponible en runtime, se guardan 6 claves via reflection (PhysicalNoteService.java:89-132):
+If the `NamespacedKey` + `PersistentDataContainer` API is available at runtime, 6 keys are saved via reflection (PhysicalNoteService.java:89–132):
 
-| Clave NamespacedKey    | Tipo    | Contenido                              |
-|------------------------|---------|----------------------------------------|
-| `vault:note_id`        | STRING  | ID único del billete                   |
-| `vault:note_amount`    | DOUBLE  | Importe                                |
-| `vault:note_currency`  | STRING  | ID moneda (ej. `default`)              |
-| `vault:note_issuer`    | STRING  | UUID emisor                            |
-| `vault:note_issued_at` | LONG    | Timestamp emisión (ms epoch)           |
-| `vault:note_sig`       | STRING  | HMAC(payload) en Base64 URL-safe       |
+| NamespacedKey          | Type    | Content                                      |
+|------------------------|---------|----------------------------------------------|
+| `vault:note_id`        | STRING  | Unique note ID                               |
+| `vault:note_amount`    | DOUBLE  | Face value                                   |
+| `vault:note_currency`  | STRING  | Currency ID (e.g. `default`)                 |
+| `vault:note_issuer`    | STRING  | Issuer UUID                                  |
+| `vault:note_issued_at` | LONG    | Issue timestamp (epoch ms)                   |
+| `vault:note_sig`       | STRING  | HMAC(payload) in Base64 URL-safe             |
 
-Payload firmado: `noteId|cid|amount|issuerId|issuedAt`
+Signed payload: `noteId|cid|amount|issuerId|issuedAt`
 
-### Capa 2: Lore HMAC legacy (1.8 – 1.13)
+### Layer 2: Legacy Lore HMAC (1.8 – 1.13)
 
-Si PDC no existe, se valida la firma **escrita como última línea del lore**:
+If PDC does not exist, the signature **written as the last lore line** is validated:
 ```
 §8SIG: <HMAC(noteId|currency|amount)>
 ```
 
-Se extraen las etiquetas del lore mediante parsers dinámicos.
+Lore tags are extracted via dynamic parsers.
 
-## Extracción i18n dinámica de etiquetas
+## Dynamic i18n Label Extraction
 
-Para compatibilidad con los **11 idiomas** y billetes antiguos generados pre-v2.1, `extractFallback()` detecta prefijos como "Nº serie", "Importe", "Moneda" usando `labelStarts()` + listas de fallback hardcodeadas (PhysicalNoteService.java:408-482):
+For compatibility with **11 languages** and pre-v2.1 legacy notes, `extractFallback()` detects prefixes such as "Nº serie", "Importe", "Moneda" using `labelStarts()` + hardcoded fallback lists (PhysicalNoteService.java:408–482):
 
-**Nº serie** — Detecta: `Nº serie` / `Serial` / `S/N` / `Número de série` / `Seriennummer` / `Numer seryjny` / `Серийный номер` / `序列号` / `序號` / `क्रम संख्या`
+**Serial** — Detects: `Nº serie` / `Serial` / `S/N` / `Número de série` / `Seriennummer` / `Numer seryjny` / `Серийный номер` / `序列号` / `序號` / `क्रम संख्या`
 
-**Importe** — Detecta: `Importe` / `Amount` / `Valor` / `Montant` / `Betrag` / `Bedrag` / `Kwota` / `Сумма` / `金额` / `金額` / `राशि`
+**Amount** — Detects: `Importe` / `Amount` / `Valor` / `Montant` / `Betrag` / `Bedrag` / `Kwota` / `Сумма` / `金额` / `金額` / `राशि`
 
-**Moneda** — Detecta: `Moneda` / `Currency` / `Moeda` / `Devise` / `Währung` / `Valuta` / `Waluta` / `Валюта` / `货币` / `貨幣` / `मुद्रा`
+**Currency** — Detects: `Moneda` / `Currency` / `Moeda` / `Devise` / `Währung` / `Valuta` / `Waluta` / `Валюта` / `货币` / `貨幣` / `मुद्रा`
 
-Adicionalmente `parseAmountLoose()` interpreta separadores decimales/millares `.` y `,` según posición (última aparición = decimal).
+Additionally `parseAmountLoose()` interprets decimal/thousand separators `.` and `,` based on position (last occurrence = decimal).
 
-## Canjear billetes
+## Redeeming Notes
 
-**Click derecho** con el billete en mano (aire o bloque) dispara `PlayerInteractEvent`. El flujo:
+**Right-click** while holding the note (air or block) triggers `PlayerInteractEvent`. Flow:
 
-1. `extractNoteData()` valida PDC primero, luego fallback lore
-2. Comprueba la tabla `redeemed_notes.yml` de IDs ya canjeados
-3. Si es nuevo: deposita el monto → `TxType.NOTE_REDEEM` → marca como canjeado
-4. Elimina 1 unidad del stack (o `setItemInHand(null)` si cantidad = 1)
+1. `extractNoteData()` validates PDC first, then lore fallback
+2. Checks `redeemed_notes.yml` table for already-redeemed IDs
+3. If new: deposits the amount → `TxType.NOTE_REDEEM` → marks as redeemed
+4. Removes 1 unit from the stack (or `setItemInHand(null)` if quantity = 1)
 
-### Anti-dupe window + redeemed_notes
+### Anti-dupe Window + redeemed_notes
 
-- **redeemed_notes.yml** almacena la lista global de IDs canjeados (persistente en disco)
-- `ConcurrentHashMap` en memoria como caché rápida
-- Si HMAC no coincide o el ID ya fue usado, devuelve `note.redeem.invalid` o `note.redeem.already_redeemed`
+- **redeemed_notes.yml** stores the global list of redeemed IDs (persisted on disk)
+- `ConcurrentHashMap` in memory as a fast cache
+- If HMAC does not match or the ID was already used, returns `note.redeem.invalid` or `note.redeem.already_redeemed`
 
-### Secreto HMAC
+### HMAC Secret
 
-Se genera con `SecureRandom` → 32 bytes y se guarda en `.note-secret.dat` (oculto con `attrib +H` en Windows). **Sin este archivo no se puede validar ningún billete existente.**
+Generated via `SecureRandom` → 32 bytes and saved in `.note-secret.dat` (hidden with `attrib +H` on Windows). **Without this file, no existing note can be validated.**

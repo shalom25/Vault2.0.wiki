@@ -1,51 +1,51 @@
 ---
 title: Config Reference
-description: Análisis exahustivo del config.yml de Vault v2.1.0 — cada clave con su tipo, valor por defecto, explicación detallada y código fuente relacionado. Incluye language, currency.*, storage, currencies, top.*, bank (interest+tax), discord.*, world_balances, import.essentials, offline-uuid-fallback, update_check*, pay_menu, pay_pending, pay_limits y loans.* (defaulted_effects).
+description: Exhaustive breakdown of Vault v2.1.0's config.yml — every key with its type, default value, detailed explanation, and related source code. Covers language, currency.*, storage, currencies, top.*, bank (interest+tax), discord.*, world_balances, import.essentials, offline-uuid-fallback, update_check*, pay_menu, pay_pending, pay_limits and loans.* (defaulted_effects).
 ---
 
 # ⚙️ Config Reference (v2.1.0)
 
-Analizamos **todas las claves** de `src/main/resources/config.yml:4-206`. Cada entrada muestra:
+We examine **every single key** in `src/main/resources/config.yml:4-206`. Each entry shows:
 
-- **Ruta** (ej. `currency.symbol`)
-- **Tipo** (String / int / double / boolean / List / Map)
-- **Default** (valor exacto con el que se genera el config.yml por primera vez)
-- **Explicación** + ejemplo en Java cuando es relevante.
+- **Path** (e.g. `currency.symbol`)
+- **Type** (String / int / double / boolean / List / Map)
+- **Default** (exact value generated the first time config.yml is created)
+- **Explanation** + Java example where relevant.
 
 ---
 
-## 📋 Tabla resumen de secciones
+## 📋 Summary Table of Sections
 
-| Sección | Nº claves | Objetivo |
+| Section | Key count | Purpose |
 | :--- | :--- | :--- |
-| `language` + `plugin_version` | 2 | Metadata + selección del `messages_xx.yml` a cargar |
-| `currency.*` | 10 | Formato por defecto (symbol, position, space, format, locale, abbreviate) |
+| `language` + `plugin_version` | 2 | Metadata + selection of which `messages_xx.yml` to load |
+| `currency.*` | 10 | Default formatting (symbol, position, space, format, locale, abbreviate) |
 | `storage.*` | 8 | YAML vs MySQL — HikariCP host/port/db/user/pass/pool_size |
-| `currencies.*` | ∞ | Definición multi-moneda (default, gems, tokens, etc.) |
-| `top.*` | 2 | Caché async de /vaultop |
-| `bank.interest.*` | 3 | Interés periódico sobre bank_balance |
-| `bank.tax.*` | 4 | Impuesto progresivo sobre la parte que excede threshold |
-| `discord.*` | 4 | Webhook para transacciones grandes + eventos anti-dupe |
-| `world_balances.*` | 1 | Lista de mundos con balances independientes |
-| `import.essentials.*` | 2 | Migrador one-shot desde EssentialsX |
-| `offline-uuid-fallback` | 1 | Generar UUID offline para jugadores nunca vistos |
-| `update_check*` | 2 | Comunicación vs API de actualizaciones (opcional, debug) |
-| `pay_menu.*` | 2 | Tamaño inventario y "mostrarme a mí mismo" en /pay |
-| `pay_pending.*` | 1 | Límite de charge-requests entregados en el login |
-| `pay_limits.*` | 2 | Min / max por operación pay/charge |
-| `loans.*` | 13 | Sistema de préstamos completo (montos, plazos, efectos por mora) |
+| `currencies.*` | ∞ | Multi-currency definitions (default, gems, tokens, etc.) |
+| `top.*` | 2 | Async cache for /vaultop |
+| `bank.interest.*` | 3 | Periodic interest on bank_balance |
+| `bank.tax.*` | 4 | Progressive tax on the portion exceeding threshold |
+| `discord.*` | 4 | Webhook for large transactions + anti-dupe events |
+| `world_balances.*` | 1 | List of worlds with independent balances |
+| `import.essentials.*` | 2 | One-shot migrator from EssentialsX |
+| `offline-uuid-fallback` | 1 | Generate offline UUID for players never seen before |
+| `update_check*` | 2 | Communication with update API (optional, debug) |
+| `pay_menu.*` | 2 | Inventory size and "show myself" in /pay |
+| `pay_pending.*` | 1 | Limit of charge-requests delivered on login |
+| `pay_limits.*` | 2 | Min / max per pay/charge operation |
+| `loans.*` | 13 | Full loan system (amounts, terms, default effects) |
 
 ---
 
-## 1) Metadata + idioma
+## 1) Metadata + Language
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `plugin_version` | String | `v2.1.0` | Sólo informativo (nunca lo cambies a mano). Lo usa `VaultPlugin.onEnable()` para imprimir el logo de arranque. |
-| `language` | String | `en` | Código ISO 639-1 / BCP-47 del `messages_<code>.yml` a cargar. Valores soportados: `en`, `es`, `pt`, `de`, `fr`, `nl`, `pl`, `ru`, `hi`, `zh_CN`, `zh_TW`. Si pones un código no existente **fallback al messages_en.yml**. |
+| `plugin_version` | String | `v2.1.0` | Informational only (never edit by hand). Used by `VaultPlugin.onEnable()` to print the startup logo. |
+| `language` | String | `en` | ISO 639-1 / BCP-47 code of the `messages_<code>.yml` to load. Supported values: `en`, `es`, `pt`, `de`, `fr`, `nl`, `pl`, `ru`, `hi`, `zh_CN`, `zh_TW`. If you set a nonexistent code, **fallback to messages_en.yml**. |
 
 ```java
-// Messages.java — carga inicial
+// Messages.java — initial load
 String lang = plugin.getConfig().getString("language", "en");
 File msgFile = new File(plugin.getDataFolder(), "messages/messages_" + lang + ".yml");
 if (!msgFile.exists()) msgFile = new File(plugin.getDataFolder(), "messages/messages_en.yml");
@@ -53,24 +53,24 @@ if (!msgFile.exists()) msgFile = new File(plugin.getDataFolder(), "messages/mess
 
 ---
 
-## 2) `currency.*` (formato global por defecto)
+## 2) `currency.*` (global default format)
 
-Aplicado cuando `SimpleEconomy.format(currencyId, amount)` no encuentra un override en `currencies.<id>.*`.
+Applied when `SimpleEconomy.format(currencyId, amount)` does not find an override in `currencies.<id>.*`.
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `currency.symbol` | String | `"$"` | Texto o emoji que representa la moneda. Soporta colores `&6`, ej. `&6💰` |
-| `currency.position` | enum String | `suffix` | `suffix` → `10 $` · `prefix` → `$ 10` (antes del número). |
-| `currency.space` | boolean | `true` | `true` añade espacio entre símbolo y número (`10 $`); `false` → `10$`. |
-| `currency.format` | String | `auto` | Reservado v2.2. En v2.1 se ignora y se usa siempre `currency.locale`. |
-| `currency.locale` | String | `"auto"` | Estilo de separadores de miles y decimales. Presets válidos: `us` (1,000.00), `eu` (1.000,00), `uk`, `in` (1,00,000.00), `ch` (1'000.00), `fr` (1 000,00). Acepta también BCP-47: `es-ES`, `de-DE`, `it-IT`, `pt-BR`, `fr-FR`. `"auto"` o `""` usa `Locale.getDefault()` de la JVM. |
-| `currency.abbreviate.decimals` | int | `1` | Decimales visibles tras abreviar (ej. `1.2k`, `3.5m`). 0 = `1k`, `4m`. |
-| `currency.abbreviate.suffix.k` | String | `"k"` | Sufijo para miles (kilo). |
-| `currency.abbreviate.suffix.m` | String | `"m"` | Sufijo para millones. |
-| `currency.abbreviate.suffix.b` | String | `"b"` | Sufijo para billones. |
-| `currency.abbreviate.suffix.t` | String | `"t"` | Sufijo para trillones. |
+| `currency.symbol` | String | `"$"` | Text or emoji representing the currency. Supports `&6` color codes, e.g. `&6💰` |
+| `currency.position` | enum String | `suffix` | `suffix` → `10 $` · `prefix` → `$ 10` (before the number). |
+| `currency.space` | boolean | `true` | `true` adds a space between symbol and number (`10 $`); `false` → `10$`. |
+| `currency.format` | String | `auto` | Reserved for v2.2. In v2.1 it is ignored and `currency.locale` is always used instead. |
+| `currency.locale` | String | `"auto"` | Style of thousands and decimal separators. Valid presets: `us` (1,000.00), `eu` (1.000,00), `uk`, `in` (1,00,000.00), `ch` (1'000.00), `fr` (1 000,00). Also accepts BCP-47: `es-ES`, `de-DE`, `it-IT`, `pt-BR`, `fr-FR`. `"auto"` or `""` uses the JVM's `Locale.getDefault()`. |
+| `currency.abbreviate.decimals` | int | `1` | Visible decimals after abbreviating (e.g. `1.2k`, `3.5m`). 0 = `1k`, `4m`. |
+| `currency.abbreviate.suffix.k` | String | `"k"` | Suffix for thousands (kilo). |
+| `currency.abbreviate.suffix.m` | String | `"m"` | Suffix for millions. |
+| `currency.abbreviate.suffix.b` | String | `"b"` | Suffix for billions. |
+| `currency.abbreviate.suffix.t` | String | `"t"` | Suffix for trillions. |
 
-Ejemplo práctico:
+Practical example:
 
 ```yaml
 currency:
@@ -85,35 +85,35 @@ currency:
 
 ---
 
-## 3) `storage.*` (backend de persistencia)
+## 3) `storage.*` (persistence backend)
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `storage.use_mysql` | boolean | `false` | `false` → todo se guarda en `balances.yml` + `bank.yml`. `true` → usa MySQL con HikariCP (obliga a rellenar `storage.mysql.*`). |
-| `storage.mysql.host` | String | `localhost` | FQDN o IP del servidor MySQL / MariaDB. |
-| `storage.mysql.port` | int | `3306` | Puerto TCP (3306 estándar; MariaDB SkySQL suele usar 5001). |
-| `storage.mysql.database` | String | `vault` | Esquema / schema. **El plugin no lo crea**; créalo tú antes con `CREATE DATABASE vault CHARACTER SET utf8mb4;`. |
-| `storage.mysql.username` | String | `root` | Usuario con privilegios `CREATE TABLE, SELECT, INSERT, UPDATE, DELETE` en el schema. |
-| `storage.mysql.password` | String | `""` | Contraseña en texto plano. Si usas Docker/K8s mejor sobreescribe con variable de entorno `VAULT_MYSQL_PASSWORD` (el archivo tiene prioridad). |
-| `storage.mysql.pool_size` | int | `10` | Tamaño máximo del pool HikariCP (`maximumPoolSize`). `minimumIdle` = mismo valor en v2.1. |
+| `storage.use_mysql` | boolean | `false` | `false` → everything saved in `balances.yml` + `bank.yml`. `true` → uses MySQL with HikariCP (you must fill in `storage.mysql.*`). |
+| `storage.mysql.host` | String | `localhost` | FQDN or IP of the MySQL / MariaDB server. |
+| `storage.mysql.port` | int | `3306` | TCP port (3306 standard; MariaDB SkySQL typically uses 5001). |
+| `storage.mysql.database` | String | `vault` | Schema / database. **The plugin does not create it**; create it first with `CREATE DATABASE vault CHARACTER SET utf8mb4;`. |
+| `storage.mysql.username` | String | `root` | User with `CREATE TABLE, SELECT, INSERT, UPDATE, DELETE` privileges on the schema. |
+| `storage.mysql.password` | String | `""` | Password in plain text. If using Docker/K8s it's better to override with the `VAULT_MYSQL_PASSWORD` environment variable (the file takes priority). |
+| `storage.mysql.pool_size` | int | `10` | Maximum HikariCP pool size (`maximumPoolSize`). `minimumIdle` = same value in v2.1. |
 
 ---
 
 ## 4) `currencies.*` (Multi-currency v2.1+)
 
-**Mapa `<id>: <CurrencyDef>`** — cada clave hija de `currencies:` es una moneda. La primera (o la que se llame literalmente `default`) se convierte en la moneda legacy que devuelve `net.milkbowl.vault.economy.Economy.getBalance()`.
+**Map `<id>: <CurrencyDef>`** — each child key of `currencies:` is a currency. The first one (or the one literally named `default`) becomes the legacy currency returned by `net.milkbowl.vault.economy.Economy.getBalance()`.
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `currencies.default` | Map | `{symbol: "$", position: suffix, space: true}` | Moneda principal (obligatoria si existe la sección `currencies:`). Admite overrides opcionales de `locale`, `format`, `abbreviate.decimals`, `abbreviate.suffix.*`. |
-| `currencies.<otra>.symbol` | String | (hereda `currency.symbol`) | Símbolo específico de la moneda secundaria. |
-| `currencies.<otra>.position` | enum | (hereda `currency.position`) | suffix / prefix override. |
-| `currencies.<otra>.space` | bool | (hereda `currency.space`) | Con / sin espacio. |
-| `currencies.<otra>.locale` | String | (hereda `currency.locale`) | Estilo de separadores. |
-| `currencies.<otra>.abbreviate.decimals` | int | (hereda) | Decimales abreviatura. |
-| `currencies.<otra>.abbreviate.suffix.*` | Map | (hereda) | k/m/b/t overrides. |
+| `currencies.default` | Map | `{symbol: "$", position: suffix, space: true}` | Primary currency (required if the `currencies:` section exists). Accepts optional overrides for `locale`, `format`, `abbreviate.decimals`, `abbreviate.suffix.*`. |
+| `currencies.<other>.symbol` | String | (inherits `currency.symbol`) | Symbol specific to the secondary currency. |
+| `currencies.<other>.position` | enum | (inherits `currency.position`) | suffix / prefix override. |
+| `currencies.<other>.space` | bool | (inherits `currency.space`) | With / without space. |
+| `currencies.<other>.locale` | String | (inherits `currency.locale`) | Separator style. |
+| `currencies.<other>.abbreviate.decimals` | int | (inherits) | Abbreviation decimals. |
+| `currencies.<other>.abbreviate.suffix.*` | Map | (inherits) | k/m/b/t overrides. |
 
-Ejemplo gemas + tokens:
+Example gems + tokens:
 
 ```yaml
 currencies:
@@ -133,157 +133,157 @@ currencies:
     locale: "ch"       # → 🪙 1'000.00
 ```
 
-⚠️ Limitación v2.1: monedas secundarias (no default) **sólo se guardan en YAML** (no en MySQL) — el DAO MySQL sólo guarda `currencyId = "default"`.
+⚠️ v2.1 limitation: secondary (non-default) currencies **are only saved in YAML** (not in MySQL) — the MySQL DAO only stores `currencyId = "default"`.
 
 ---
 
-## 5) `top.*` (caché del baltop)
+## 5) `top.*` (baltop cache)
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `top.refresh_seconds` | int | `300` (5 min) | Periodo en segundos con el que `TopCacheService` regenera la lista ordenada en segundo plano. Valores menores = top más fresco, más CPU. |
-| `top.change_threshold` | double | `0` | Delta mínimo de balance para **invalidar al instante** la caché (además del refresh periódico). `0` = invalida siempre tras cualquier `/eco give/take/set`. Pon `1000` para ignorar micro-operaciones. |
+| `top.refresh_seconds` | int | `300` (5 min) | Period in seconds with which `TopCacheService` regenerates the sorted list in the background. Lower values = fresher top list, more CPU. |
+| `top.change_threshold` | double | `0` | Minimum balance delta to **invalidate the cache instantly** (in addition to the periodic refresh). `0` = always invalidates after any `/eco give/take/set`. Set `1000` to ignore micro-operations. |
 
 ---
 
 ## 6) `bank.interest.*` + `bank.tax.*`
 
-Los jugadores tienen dos balances: `wallet` (el de siempre) + `bank_balance` (depositado en el banco, sujeto a interés e impuesto).
+Players have two balances: `wallet` (the usual one) + `bank_balance` (deposited in the bank, subject to interest and tax).
 
 ### `bank.interest`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `bank.interest.enabled` | boolean | `true` | Master switch — `false` = nunca se aplica interés, aunque `percent_per_period > 0`. |
-| `bank.interest.every_minutes` | long | `60` | Cada cuántos minutos se aplica el interés a TODOS los jugadores con `bank_balance > 0`. |
-| `bank.interest.percent_per_period` | double | `0.5` | Porcentaje que se suma al bank_balance cada periodo. **0.5 = +0,5% / hora**. Fórmula: `nuevo = actual + (actual * percent / 100.0)`. |
+| `bank.interest.enabled` | boolean | `true` | Master switch — `false` = interest is never applied, even if `percent_per_period > 0`. |
+| `bank.interest.every_minutes` | long | `60` | How often (in minutes) interest is applied to ALL players with `bank_balance > 0`. |
+| `bank.interest.percent_per_period` | double | `0.5` | Percentage added to bank_balance each period. **0.5 = +0.5% / hour**. Formula: `new = current + (current * percent / 100.0)`. |
 
 ### `bank.tax`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `bank.tax.enabled` | boolean | `false` | Master switch — `false` = nunca se aplica. |
-| `bank.tax.every_minutes` | long | `180` | Periodo del impuesto. Default cada 3h. |
-| `bank.tax.threshold` | double | `1 000 000` | Umbral exento. El impuesto **sólo afecta a la fracción estrictamente > threshold**. Ejemplo: balance = 1.500.000, threshold = 1M → impuesto sobre 500.000. |
-| `bank.tax.percent_per_period` | double | `0.1` | Porcentaje por periodo sobre el excedente. 0.1 = 0,1% cada 180 min sobre la parte > threshold. |
+| `bank.tax.enabled` | boolean | `false` | Master switch — `false` = never applied. |
+| `bank.tax.every_minutes` | long | `180` | Tax period. Default every 3h. |
+| `bank.tax.threshold` | double | `1 000 000` | Exempt threshold. Tax **only affects the fraction strictly > threshold**. Example: balance = 1,500,000, threshold = 1M → tax on 500,000. |
+| `bank.tax.percent_per_period` | double | `0.1` | Percentage per period on the excess. 0.1 = 0.1% every 180 min on the portion > threshold. |
 
-Ejemplo numérico:
+Numerical example:
 ```
 balance = 3 000 000
 threshold = 1 000 000
-tax_percent = 0,1
+tax_percent = 0.1
 
-imponible = 2 000 000
-impuesto  = 2 000 000 × 0,1 / 100 = 2 000
-nuevo     = 3 000 000 − 2 000 = 2 998 000
+taxable = 2 000 000
+tax     = 2 000 000 × 0.1 / 100 = 2 000
+new     = 3 000 000 − 2 000 = 2 998 000
 ```
 
 ---
 
 ## 7) `discord.*` (webhook notifier)
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `discord.webhook_url` | String | `""` | URL completa de un webhook Discord (`https://discord.com/api/webhooks/...`). **Vacío = feature desactivada** (no hay requests salientes). |
-| `discord.threshold_amount` | double | `100000` | Transacciones individuales ≥ a este valor disparan un embed al canal. También saltan eventos anti-dupe y errores de DB **independientemente del threshold**. |
-| `discord.username` | String | `"Vault Bot"` | Nombre con el que el webhook firma los mensajes (lo sobreescribe Discord si el webhook ya tiene nombre fijo). |
-| `discord.avatar_url` | String | `""` | Avatar del webhook (URL a imagen PNG/JPG). Vacío = avatar default del webhook. |
+| `discord.webhook_url` | String | `""` | Full Discord webhook URL (`https://discord.com/api/webhooks/...`). **Empty = feature disabled** (no outgoing requests). |
+| `discord.threshold_amount` | double | `100000` | Individual transactions ≥ this value trigger an embed to the channel. Anti-dupe events and DB errors also fire **regardless of the threshold**. |
+| `discord.username` | String | `"Vault Bot"` | Name the webhook signs messages with (Discord overrides this if the webhook already has a fixed name). |
+| `discord.avatar_url` | String | `""` | Webhook avatar (URL to PNG/JPG image). Empty = default webhook avatar. |
 
 ---
 
-## 8) `world_balances.*` (balances por mundo)
+## 8) `world_balances.*` (per-world balances)
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `world_balances.separate_worlds` | List\<String\> | `[]` (vacía) | Lista de nombres exactos de mundos cuyos balances serán independientes. Ej. `- world_nether`, `- minas`, `- skyblock`. **La API legacy (Economy sin world) sigue devolviendo el balance global para compatibilidad con ShopGUIPlus et al.** Sólo los comandos player-facing de Vault respetan esta separación. |
+| `world_balances.separate_worlds` | List\<String\> | `[]` (empty) | List of exact world names whose balances will be independent. E.g. `- world_nether`, `- mines`, `- skyblock`. **The legacy API (Economy without world) still returns the global balance for compatibility with ShopGUIPlus et al.** Only Vault's player-facing commands respect this separation. |
 
 ---
 
-## 9) `import.essentials.*` (migrador EssentialsX one-shot)
+## 9) `import.essentials.*` (one-shot EssentialsX migrator)
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `import.essentials.enabled` | boolean | `false` | `true` durante UN arranque para leer `plugins/Essentials/userdata/*.yml` y volcar `money: ` en Vault. |
-| `import.essentials.replace` | boolean | `false` | `false` (seguro por defecto): sólo crea balances que NO existen en Vault. `true`: sobrescribe los que ya haya — ¡úsalo solo en migración inicial! |
+| `import.essentials.enabled` | boolean | `false` | `true` for ONE startup to read `plugins/Essentials/userdata/*.yml` and dump `money: ` into Vault. |
+| `import.essentials.replace` | boolean | `false` | `false` (safe by default): only creates balances that DO NOT exist in Vault. `true`: overwrites any that already exist — use only during initial migration! |
 
-Tras ejecutarse una vez con éxito, `VaultCommand.resetbalances` settea `import.essentials.enabled = false` automáticamente para no re-importar en cada reinicio.
+After running successfully once, `VaultCommand.resetbalances` sets `import.essentials.enabled = false` automatically to avoid re-importing on every restart.
 
 ---
 
 ## 10) `offline-uuid-fallback`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `offline-uuid-fallback` | boolean | `true` | `true` = para un jugador nunca visto, genera un UUID modo-offline (Bukkit `UUID.nameUUIDFromBytes("OfflinePlayer:<name>".getBytes())`). `false` = rechaza operaciones con nombres desconocidos (necesitas tener al jugador logueado al menos una vez). |
+| `offline-uuid-fallback` | boolean | `true` | `true` = for a player never seen before, generate an offline-mode UUID (Bukkit `UUID.nameUUIDFromBytes("OfflinePlayer:<name>".getBytes())`). `false` = rejects operations with unknown names (you need the player to have logged in at least once). |
 
 ---
 
 ## 11) `update_check*`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `update_check` | boolean | `true` | Comprueba en startup si existe una release nueva en el repositorio. Informa a los OP cuando entran al juego (mensaje en chat). 1 request HTTPS por boot. |
-| `update_check_debug` | boolean | `false` | Si `true` imprime en consola el JSON de respuesta crudo del check (para desarrolladores / soporte). |
+| `update_check` | boolean | `true` | Checks on startup whether a new release exists in the repository. Notifies OPs when they join the game (chat message). 1 HTTPS request per boot. |
+| `update_check_debug` | boolean | `false` | If `true`, prints the raw JSON response of the check to the console (for developers / support). |
 
 ---
 
 ## 12) `pay_menu.*`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `pay_menu.size` | int | `27` | Slots del inventario de `/pay` (menú principal con la lista de jugadores). Debe ser **múltiplo de 9** y ≥ 9 (Bukkit Inventory validation). Usar 54 si tu servidor tiene >20 jugadores concurrentes y quieres más cabezas por página. |
-| `pay_menu.show_self` | boolean | `false` | `true` = tu propia cabeza aparece en la lista del `/pay` (para pagarte a ti mismo, normalmente no útil). |
+| `pay_menu.size` | int | `27` | Slots of the `/pay` inventory (main menu with the player list). Must be **a multiple of 9** and ≥ 9 (Bukkit Inventory validation). Use 54 if your server has >20 concurrent players and you want more heads per page. |
+| `pay_menu.show_self` | boolean | `false` | `true` = your own head appears in the `/pay` list (for paying yourself, normally not useful). |
 
 ---
 
 ## 13) `pay_pending.*`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `pay_pending.max_on_join` | int | `5` | Cuando un jugador se conecta, como máximo N charge-requests (Charge / pedir dinero) pendientes se entregan como chat clickable. El resto permanece en cola para el siguiente login (evita spam de 50 mensajes a la vez). |
+| `pay_pending.max_on_join` | int | `5` | When a player connects, at most N pending charge-requests (Charge / request money) are delivered as clickable chat. The rest remain in queue for the next login (prevents 50 messages spammed at once). |
 
 ---
 
 ## 14) `pay_limits.*`
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `pay_limits.min` | double | `1` | Cantidad mínima por operación Pay o Charge. `≤ 0` desactiva el límite inferior. Salteable con `vault.pay.bypass_min`. |
-| `pay_limits.max` | double | `100000` | Cantidad máxima por operación Pay o Charge. `≤ 0` desactiva el límite superior. Salteable con `vault.pay.bypass_max`. |
+| `pay_limits.min` | double | `1` | Minimum amount per Pay or Charge operation. `≤ 0` disables the lower limit. Bypassable with `vault.pay.bypass_min`. |
+| `pay_limits.max` | double | `100000` | Maximum amount per Pay or Charge operation. `≤ 0` disables the upper limit. Bypassable with `vault.pay.bypass_max`. |
 
 ---
 
-## 15) `loans.*` (sistema de préstamos v2.1+)
+## 15) `loans.*` (loan system v2.1+)
 
-### Bloque principal
+### Main block
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `loans.enabled` | boolean | `true` | Master switch — `false` oculta `/loan`, `/vault loan`, y el `LoanService` no arranca timers. |
-| `loans.max_active_per_player` | int | `1` | Préstamos SIMULTÁNEOS que un jugador puede tener abiertos. 1 = préstamo único; 3 = hasta 3 líneas de crédito activas. |
-| `loans.min_amount` | double | `1` | Cantidad mínima que se puede solicitar. |
-| `loans.max_amount` | double | `100000` | Cantidad máxima que se puede solicitar. |
-| `loans.min_installment` | double | `1` | Valor fijo mínimo por cuota (suelo). |
-| `loans.min_installment_by_amount` | Map\<Double, Double\> | `{1000: 50, 5000: 250}` | Escalado progresivo: si el préstamo es ≥ 1000 → la cuota mínima pasa a ser 50. Si es ≥ 5000 → 250. Se usa la entrada mayor que aplique (orden ascendente implícito). |
-| `loans.max_installments` | int | `60` | Número máximo de cuotas permitidas al crear un préstamo (60 × 24h = 2 meses aprox.). |
-| `loans.default_interval_hours` | int | `24` | Intervalo sugerido entre cobros de cuotas (24h = diario). El wizard lo usa como valor pre-seleccionado; el jugador puede cambiarlo en el GUI LoanMenuService. |
-| `loans.charge_check_seconds` | int | `60` | Cada cuántos segundos el timer `Bukkit.getScheduler().runTaskTimerAsynchronously(...)` barré los préstamos activos para ver si toca cobrar una cuota. |
-| `loans.max_missed_payments` | int | `3` | Cuotas automáticas fallidas consecutivas (por falta de dinero en wallet + bank) antes de marcar el préstamo como **DEFAULTED** e imponer `defaulted_effects`. |
+| `loans.enabled` | boolean | `true` | Master switch — `false` hides `/loan`, `/vault loan`, and `LoanService` does not start its timers. |
+| `loans.max_active_per_player` | int | `1` | SIMULTANEOUS loans a player can have open. 1 = single loan; 3 = up to 3 active credit lines. |
+| `loans.min_amount` | double | `1` | Minimum amount that can be requested. |
+| `loans.max_amount` | double | `100000` | Maximum amount that can be requested. |
+| `loans.min_installment` | double | `1` | Minimum fixed value per installment (floor). |
+| `loans.min_installment_by_amount` | Map\<Double, Double\> | `{1000: 50, 5000: 250}` | Progressive scaling: if the loan is ≥ 1000 → the minimum installment becomes 50. If ≥ 5000 → 250. The largest applicable entry is used (implicit ascending order). |
+| `loans.max_installments` | int | `60` | Maximum number of installments allowed when creating a loan (60 × 24h = ~2 months). |
+| `loans.default_interval_hours` | int | `24` | Suggested interval between installment collections (24h = daily). The wizard uses this as a pre-selected value; the player can change it in the GUI LoanMenuService. |
+| `loans.charge_check_seconds` | int | `60` | How often (in seconds) the `Bukkit.getScheduler().runTaskTimerAsynchronously(...)` timer scans active loans to check if an installment is due. |
+| `loans.max_missed_payments` | int | `3` | Consecutive failed automatic installments (due to insufficient money in wallet + bank) before marking the loan as **DEFAULTED** and imposing `defaulted_effects`. |
 
-### `loans.defaulted_effects.*` (efectos por mora)
+### `loans.defaulted_effects.*` (default / late-payment effects)
 
-| Clave | Tipo | Default | Explicación |
+| Key | Type | Default | Explanation |
 | :--- | :--- | :--- | :--- |
-| `loans.defaulted_effects.enabled` | boolean | `true` | `false` = préstamo en mora NO recibe efectos de poción (sigue constando como DEFAULTED internamente). |
-| `loans.defaulted_effects.refresh_seconds` | int | `5` | Periodo con el que se reaplican los efectos (para que no expiren aunque el jugador permanezca mucho tiempo online). |
-| `loans.defaulted_effects.duration_seconds` | int | `8` | Duración del `PotionEffect` en cada aplicación (debe ser > `refresh_seconds` para que no queden "huecos" sin efecto). |
-| `loans.defaulted_effects.effects` | List\<String "NOMBRE:NIVEL"\> | `["SLOW:1", "SLOW_DIGGING:1"]` | Lista de `PotionEffectType` 1-based. Nombres válidos = constantes de Bukkit `org.bukkit.potion.PotionEffectType` (mayúsculas, underscore). Ej.: `SLOW:2`, `BLINDNESS:1`, `CONFUSION:1`, `POISON:1`, `WEAKNESS:1`. |
+| `loans.defaulted_effects.enabled` | boolean | `true` | `false` = a defaulted loan does NOT receive potion effects (still recorded as DEFAULTED internally). |
+| `loans.defaulted_effects.refresh_seconds` | int | `5` | Period with which effects are re-applied (so they don't expire even if the player stays online for a long time). |
+| `loans.defaulted_effects.duration_seconds` | int | `8` | Duration of the `PotionEffect` on each application (must be > `refresh_seconds` so there are no "gaps" without effect). |
+| `loans.defaulted_effects.effects` | List\<String "NAME:LEVEL"\> | `["SLOW:1", "SLOW_DIGGING:1"]` | List of 1-based `PotionEffectType`. Valid names = Bukkit constants from `org.bukkit.potion.PotionEffectType` (uppercase, underscore). E.g.: `SLOW:2`, `BLINDNESS:1`, `CONFUSION:1`, `POISON:1`, `WEAKNESS:1`. |
 
 ---
 
-## 🔗 Referencias cruzadas con el código fuente
+## 🔗 Cross-references with source code
 
-| Archivo Java | Lee estas claves |
+| Java File | Reads these keys |
 | :--- | :--- |
 | `Messages.java` | `language` |
 | `SimpleEconomy.java` | `currency.*`, `storage.*`, `currencies.*`, `world_balances.separate_worlds`, `offline-uuid-fallback`, `import.essentials.*` |
@@ -293,4 +293,4 @@ Tras ejecutarse una vez con éxito, `VaultCommand.resetbalances` settea `import.
 | `UpdateChecker.java` | `update_check`, `update_check_debug` |
 | `PayMenuService.java` | `pay_menu.size`, `pay_menu.show_self`, `pay_pending.max_on_join` |
 | `ChargeRequestService.java` | `pay_limits.*` |
-| `LoanService.java`, `LoanMenuService.java` | `loans.*` completo, especialmente `defaulted_effects.effects` que se parsea con split `:` |
+| `LoanService.java`, `LoanMenuService.java` | Full `loans.*`, especially `defaulted_effects.effects` which is parsed by splitting on `:` |

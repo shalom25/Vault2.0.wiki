@@ -1,84 +1,84 @@
 ---
-title: Errores de instalación
-description: Soluciones a los fallos más comunes al instalar o arrancar Vault 2.1. Error de Economy, plugin duplicado, MySQL Hikari, Java versión.
+title: Installation Errors
+description: Solutions to the most common failures when installing or starting Vault 2.1. Economy error, duplicate plugin, MySQL Hikari, Java version.
 ---
 
-# FAQ: errores de instalación y arranque
+# FAQ: Installation and Startup Errors
 
 ## 1. `[Vault] ERROR: Could not register Economy — another plugin already did it`
 
-Otro plugin ya registró la interfaz `net.milkbowl.vault.economy.Economy`.
+Another plugin has already registered the `net.milkbowl.vault.economy.Economy` interface.
 
-**Causas típicas**:
-- Tienes `Vault.jar` clásico + `EssentialsX Economy.jar` (Essentials también registra Economy)
-- Tienes un plugin antiguo de economía (CMI, Gringotts, etc.)
+**Typical causes**:
+- You have classic `Vault.jar` + `EssentialsX Economy.jar` (Essentials also registers Economy)
+- You have an old economy plugin (CMI, Gringotts, etc.)
 
-**Solución**:
-1. Elige **un único** plugin de economía: si vas a usar Vault 2.1, **quita EssentialsX Economy jar** y/o el `Vault.jar` antiguo.
-2. O al contrario: si necesitas EssentialsX Economy, quita `vault-2.x.x.jar`.
-3. Reinicia el servidor.
+**Solution**:
+1. Choose **only one** economy plugin: if you are going to use Vault 2.1, **remove the EssentialsX Economy jar** and/or the old `Vault.jar`.
+2. Or the other way around: if you need EssentialsX Economy, remove `vault-2.x.x.jar`.
+3. Restart the server.
 
 ## 2. `HikariPool-1 - Exception during pool initialization` (MySQL)
 
-`Database` no puede conectar al pool HikariCP.
+`Database` cannot connect to the HikariCP pool.
 
-**Pasos a revisar**:
+**Steps to check**:
 ```yaml
 storage:
   use_mysql: true
   mysql:
-    host: 127.0.0.1      # Asegúrate de que no sea localhost si usas socket
+    host: 127.0.0.1      # Make sure it's not localhost if you use socket
     port: 3306
-    database: vault      # ¿Existe la BD? Haz CREATE DATABASE vault;
+    database: vault      # Does the DB exist? Run CREATE DATABASE vault;
     username: vaultuser
-    password: "correcta" # Comillas dobles si tiene caracteres especiales
+    password: "correct"  # Double quotes if it has special characters
 ```
 
-**Orden de comprobación**:
-1. Abre una shell y prueba: `mysql -h127.0.0.1 -uvaultuser -p vault -e "SELECT 1"`
-2. Verifica `useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` en `params:` si usas MySQL 8.
-3. Asegúrate de que el pool no esté agotado (`pool_size: 10` por defecto; no subaslo innecesariamente).
-4. Mira el stacktrace: si dice `Communications link failure` es red/firewall; si `Access denied` es credenciales.
+**Check order**:
+1. Open a shell and test: `mysql -h127.0.0.1 -uvaultuser -p vault -e "SELECT 1"`
+2. Verify `useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` in `params:` if you use MySQL 8.
+3. Make sure the pool is not exhausted (`pool_size: 10` by default; don't raise it unnecessarily).
+4. Look at the stacktrace: if it says `Communications link failure` it's network/firewall; if `Access denied` it's credentials.
 
 ## 3. `NoSuchMethodError: PlayerProfile / SkinsRestorer`
 
-La cabeza en `/pay` no se renderiza.
+The head in `/pay` does not render.
 
-**Causas**:
-- Estás en Spigot 1.12 o anterior sin SkinsRestorer.
-- La reflection `applyLivePlayerProfile` / `applySkinRestorerSkin` no encuentra la API.
+**Causes**:
+- You are on Spigot 1.12 or earlier without SkinsRestorer.
+- The `applyLivePlayerProfile` / `applySkinRestorerSkin` reflection cannot find the API.
 
-**Solución**:
-- Instala **SkinsRestorer** (el plugin intenta cargar `net.skinsrestorer.api.SkinsRestorerProvider` dinámicamente).
-- Asegúrate de que `softdepend: [SkinsRestorer]` quede antes en el arranque.
+**Solution**:
+- Install **SkinsRestorer** (the plugin tries to load `net.skinsrestorer.api.SkinsRestorerProvider` dynamically).
+- Make sure `softdepend: [SkinsRestorer]` is loaded earlier in the startup order.
 
-## 4. `UnsupportedClassVersionError` al cargar
+## 4. `UnsupportedClassVersionError` on load
 
-Estás usando una versión de Java anterior a la compilada.
+You are using a Java version older than the one the JAR was compiled for.
 
-| JAR                     | Java mínimo |
-|-------------------------|-------------|
-| `vault-2.1.0-java17.jar`| Java 17     |
-| `vault-2.1.0-java21.jar`| Java 21     |
+| JAR                     | Minimum Java |
+|-------------------------|--------------|
+| `vault-2.1.0-java17.jar`| Java 17      |
+| `vault-2.1.0-java21.jar`| Java 21      |
 
-Comprueba con `java -version`. Si tu panel/host solo da Java 16 o inferior, actualiza el runtime del servidor.
+Check with `java -version`. If your panel/host only provides Java 16 or lower, update the server runtime.
 
-## 5. Mensajes aparecen como `pay.only_players` (sin traducir)
+## 5. Messages appear as `pay.only_players` (not translated)
 
-`Messages` no encontró el archivo de idioma.
+`Messages` did not find the language file.
 
-**Solución**:
-1. Confirma que `plugins/Vault/messages/messages_en.yml` (o el que corresponda) existe y no está corrupto. Si lo borraste por accidente, **reinstala el JAR** para que se generen de nuevo.
-2. En `config.yml` comprueba `language: en` (debe ser uno de: `en, es, fr, de, nl, pl, pt, ru, zh_CN, zh_TW, hi`).
-3. Ejecuta `/vault reload`. Si sigue fallando, borra la carpeta `messages/` y deja que el plugin la regenere.
+**Solution**:
+1. Confirm that `plugins/Vault/messages/messages_en.yml` (or the corresponding one) exists and is not corrupted. If you deleted it by accident, **reinstall the JAR** so they are generated again.
+2. In `config.yml` check `language: en` (must be one of: `en, es, fr, de, nl, pl, pt, ru, zh_CN, zh_TW, hi`).
+3. Run `/vault reload`. If it still fails, delete the `messages/` folder and let the plugin regenerate it.
 
 ## 6. `WARN: Failed to create transactions JSON log`
 
-Fallo al crear `logs/daily-YYYY-MM-DD.json`.
+Failed to create `logs/daily-YYYY-MM-DD.json`.
 
-**Causa habitual**: permisos de escritura del usuario de Windows/Linux sobre `plugins/Vault/`.
+**Common cause**: write permissions of the Windows/Linux user over `plugins/Vault/`.
 
-**Solución**:
-- En Linux: `chown -R minecraft:minecraft plugins/Vault` y `chmod -R u+rwX plugins/Vault`
-- En Windows: botón derecho → Propiedades → Seguridad → Asegura que el usuario del servidor tenga "Escritura"
-- El log diario no es **obligatorio** para funcionar; sin él sigues teniendo FileTxDAO/MySqlTxDAO.
+**Solution**:
+- On Linux: `chown -R minecraft:minecraft plugins/Vault` and `chmod -R u+rwX plugins/Vault`
+- On Windows: right-click → Properties → Security → Ensure the server user has "Write" permission
+- The daily log is not **mandatory** for operation; without it you still have FileTxDAO/MySqlTxDAO.

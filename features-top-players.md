@@ -1,79 +1,79 @@
 ---
-title: Top jugadores (/vaultop y /eco top)
-description: Ranking asíncrono de jugadores más ricos con caché configurable, invalidación por umbral y paginación 10 por página.
+title: Top Players (/vaultop and /eco top)
+description: Asynchronous ranking of the richest players with configurable cache, threshold-based invalidation, and 10-per-page pagination.
 ---
 
-# Top jugadores
+# Top Players
 
-Tres comandos acceden al ranking de saldos, todos respaldados por `TopCacheService`:
+Three commands access the balance ranking, all backed by `TopCacheService`:
 
-| Comando           | Permiso        | Descripción                                  |
-|-------------------|----------------|----------------------------------------------|
-| `/vaultop [page]` | `vault.top`    | Comando rápido alias (por defecto `true`)    |
-| `/vault top [p]`  | `vault.eco.top`| Subcomando admin                             |
-| `/eco top [p]`    | `vault.eco.top`| Subcomando dentro de /eco (OP por defecto)   |
+| Command           | Permission     | Description                                                 |
+|-------------------|--------------|-------------------------------------------------------------|
+| `/vaultop [page]` | `vault.top` | Quick alias command (default `true`)                       |
+| `/vault top [p]`  | `vault.eco.top` | Admin sub-command                                     |
+| `/eco top [p]`    | `vault.eco.top` | Sub-command within /eco (OP default)                     |
 
-## `TopCacheService` — arquitectura asíncrona
+## `TopCacheService` — Asynchronous Architecture
 
-Nunca calcula el top en el hilo del evento del jugador. En su lugar:
+Never calculates the top on the player event thread. Instead:
 
 ```
- Bukkit Async Scheduler (cada refresh_seconds)
+ Bukkit Async Scheduler (every refresh_seconds)
             ↓
-  build() → snapshotBalances() para cada currencyId
-            orden DESC por balance
-            Bukkit.getOfflinePlayer(uuid) para resolver nombres
+  build() → snapshotBalances() for each currencyId
+            sorted DESC by balance
+            Bukkit.getOfflinePlayer(uuid) to resolve names
             ↓
   CachedTop { List<TopEntry>, rankByUuid: Map<UUID,Integer> }
             ↓
   ConcurrentHashMap caches.put(currencyId, cached)
 ```
 
-### Configuración
+### Configuration
 
 ```yaml
 top:
-  refresh_seconds: 300        # recalcular cada 5 min (300 s)
-  change_threshold: 0         # invalidar cache solo si |Δ| > umbral
+  refresh_seconds: 300        # recalculate every 5 min (300 s)
+  change_threshold: 0       # invalidate cache only if |Δ| > threshold
 ```
 
-- `refresh_seconds` — periodo del `runTaskTimerAsynchronously`. Valor mínimo `1s` (internamente `Math.max(1L, x)`).
-- `change_threshold: 0` — invalidación agresiva en cada admin op (`/eco set/give/take/reset`).
+- `refresh_seconds` — period of the `runTaskTimerAsynchronously`. Minimum value `1s` (internally `Math.max(1L, x)`).
+- `change_threshold: 0` — aggressive invalidation on every admin op (`/eco set/give/take/reset`).
 
-### Invalidación manual
+### Manual Invalidation
 
 ```
-TopCacheService.invalidateAll()         → limpia todas las monedas
-TopCacheService.invalidate(currencyId)  → limpia una moneda concreta
+TopCacheService.invalidateAll()         → clears all currencies
+TopCacheService.invalidate(currencyId)  → clears one specific currency
 ```
 
-Ambas disparan `refreshAll()` asíncrono en background.
+Both trigger an async `refreshAll()` in the background.
 
-## Estructura `TopEntry`
+## `TopEntry` Structure
 
-Cada entrada del ranking:
+Each ranking entry:
 ```java
 class TopEntry {
   int     rank;      // 1-based
   UUID    uuid;
-  String  name;      // OfflinePlayer.getName() o UUID[:8]
-  double  balance;   // valor sin formatear
+  String  name;      // OfflinePlayer.getName() or UUID[:8]
+  double  balance;   // raw unformatted value
 }
 ```
 
-## Placeholders vinculados
+## Linked Placeholders
 
-PlaceholderAPI (si está instalado) lee directamente del TopCacheService:
+PlaceholderAPI (if installed) reads directly from TopCacheService:
 
-| Placeholder               | Devuelve                                         |
-|---------------------------|--------------------------------------------------|
-| `%vault_top%`             | Multilínea con top 10 formateado                 |
-| `%vault_top_<n>%`         | Línea completa para la posición n                |
-| `%vault_top_name_<n>%`    | Nombre del jugador en la posición n              |
-| `%vault_top_amount_<n>%`  | Saldo formateado del jugador en la posición n    |
+| Placeholder               | Returns                                                        |
+|---------------------------|--------------------------------------------------------------|
+| `%vault_top%`             | Multi-line formatted top 10                                   |
+| `%vault_top_<n>%`         | Full line for position n                                     |
+| `%vault_top_name_<n>%`    | Player name at position n                                     |
+| `%vault_top_amount_<n>%` | Formatted balance of player at position n                     |
 
-## Paginación CLI
+## CLI Pagination
 
-Los comandos devuelven **10 resultados por página**. El cálculo del límite se hace en el handler de cada comando; si `page ≤ 0` se asume página 1.
+Commands return **10 results per page**. Limit calculation is done in each command handler; if `page ≤ 0` page 1 is assumed.
 
-El cache `rankByUuid` (Map `UUID → rank`) permite búsquedas O(1) de "¿qué puesto ocupa X jugador?" mediante `getRankNumber(currencyId, uuid)`.
+The `rankByUuid` cache (Map `UUID → rank`) enables O(1) lookups for "what rank does player X hold?" via `getRankNumber(currencyId, uuid)`.

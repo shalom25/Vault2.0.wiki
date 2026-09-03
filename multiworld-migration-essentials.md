@@ -1,68 +1,68 @@
 ---
-title: Migración desde Essentials
-description: Importa saldos de Essentials desde /plugins/Essentials/userdata/*.yml. Modos merge/replace, marcador interno oculto.
+title: Migration from Essentials
+description: Import Essentials balances from /plugins/Essentials/userdata/*.yml. Merge/replace modes, hidden internal marker.
 ---
 
-# Migración Essentials → Vault
+# Essentials → Vault Migration
 
-Si tu servidor venía usando **Essentials Economy**, puedes traspasar todos los saldos a Vault con una sola operación. `EssentialsImportService` lee directamente los archivos `Essentials/userdata/<uuid>.yml`.
+If your server was previously using **Essentials Economy**, you can transfer all balances to Vault with a single operation. `EssentialsImportService` reads the `Essentials/userdata/<uuid>.yml` files directly.
 
-## Configuración
+## Configuration
 
 ```yaml
 import:
   essentials:
-    enabled: false   # Pon true para que se ejecute al arranque
-    replace: false   # true = sobreescribe balances existentes; false = solo crea los que faltan
-    # target: file   # Opcional: "file" fuerza guardar en balances.yml aunque MySQL esté activo
+    enabled: false   # Set true to run at startup
+    replace: false   # true = overwrites existing balances; false = only creates missing ones
+    # target: file   # Optional: "file" forces saving to balances.yml even if MySQL is active
 ```
 
-Con `enabled: true`, la importación se dispara en `onEnable()` del plugin. También puedes lanzarla a posteriori con `/vault import essentials` **si Essentials existe** en la carpeta plugins.
+With `enabled: true`, the import fires in the plugin's `onEnable()`. You can also launch it afterward with `/vault import essentials` **if Essentials exists** in the plugins folder.
 
-## Modos de importación
+## Import modes
 
-Internamente `mode 0 = merge` / `mode 1 = replace`:
+Internally `mode 0 = merge` / `mode 1 = replace`:
 
-| Modo     | Ya existe balance en Vault? | Acción                                                                     |
+| Mode     | Balance already exists in Vault? | Action                                                                     |
 |----------|------------------------------|----------------------------------------------------------------------------|
-| merge=0  | Sí, pero es 0               | `canBackfillEmpty`: sí sobreescribe (si essentials tiene valor ≠ 0)        |
-| merge=0  | Sí, y es > 0                | **No toca** → stats.skipped++                                               |
-| merge=0  | No                           | Crea balance con el valor de Essentials                                    |
-| replace=1| Sí/No                        | Siempre sobrescribe con el valor de Essentials                              |
+| merge=0  | Yes, but it's 0               | `canBackfillEmpty`: yes overwrites (if essentials has value ≠ 0)        |
+| merge=0  | Yes, and it's > 0                | **Does not touch** → stats.skipped++                                               |
+| merge=0  | No                           | Creates balance with Essentials value                                    |
+| replace=1| Yes/No                        | Always overwrites with Essentials value                              |
 
-Resolución del saldo en Essentials (`parseMoney`):
-1. Si `money` es `Number` → `.doubleValue()` directo
-2. Si es texto → limpia espacios y comas y `Double.parseDouble`
-3. No finito → null y se incrementa `stats.failed`
+Essentials balance resolution (`parseMoney`):
+1. If `money` is a `Number` → `.doubleValue()` directly
+2. If it is text → strips spaces and commas and `Double.parseDouble`
+3. Not finite → null and `stats.failed` increments
 
-## Resolución de jugador por UUID o nombre
+## Player resolution by UUID or name
 
-`resolvePlayer()` prueba, en orden, para cada fichero `Nombre.yml`:
+`resolvePlayer()` tries, in order, for each file `Name.yml`:
 
-1. Nombre de fichero como UUID (`UUID.fromString(fileBase)`)
-2. Campo `uuid` del YAML
-3. Campo `last-account-uuid` (formatos antiguos)
-4. Fallback por nombre: `last-account-name` → `player-name` → `name` → nombre de fichero
-5. Si todo falla → `PlayerResolver.resolveByNameWithOfflineFallback` genera UUID offline-mode
+1. File name as UUID (`UUID.fromString(fileBase)`)
+2. YAML field `uuid`
+3. Field `last-account-uuid` (old formats)
+4. Fallback by name: `last-account-name` → `player-name` → `name` → file name
+5. If everything fails → `PlayerResolver.resolveByNameWithOfflineFallback` generates offline-mode UUID
 
-## Estadísticas de importación
+## Import statistics
 
-Al terminar escribe una línea en el log:
+On completion it writes a line to the log:
 ```
-[Vault] Importación de Essentials finalizada.
- Escaneados: 1205, importados: 903, omitidos: 200,
- duplicados: 50, errores: 52 (marcador interno oculto)
+[Vault] Essentials import finished.
+ Scanned: 1205, imported: 903, skipped: 200,
+ duplicates: 50, errors: 52 (hidden internal marker)
 ```
 
-## Marcador de importación (anti-re-ejecución)
+## Import marker (anti-re-execution)
 
-Para que no se repita en cada reinicio, al acabar con `failed == 0` se graba:
-- `.internal/essentials_import.done` (carpeta `.internal/` oculta con `dos:hidden` en Windows)
-- Fallback visible: `essentials_import.done` legacy
+So it doesn't repeat on every restart, upon finishing with `failed == 0` it writes:
+- `.internal/essentials_import.done` (hidden `.internal/` folder with `dos:hidden` on Windows)
+- Visible fallback: legacy `essentials_import.done`
 
-Si `failed > 0` no se marca, para que el próximo arranque **reintente** los fallidos.
+If `failed > 0` it is not marked, so the next startup **retries** the failed ones.
 
-## Destino de la persistencia
+## Persistence destination
 
-- `target: file` o MySQL inactivo → `economy.saveToFile()` (balances.yml)
-- `target: auto` (por defecto) y MySQL activo → `economy.save()` por HikariCP
+- `target: file` or MySQL inactive → `economy.saveToFile()` (balances.yml)
+- `target: auto` (default) and MySQL active → `economy.save()` via HikariCP

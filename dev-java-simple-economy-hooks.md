@@ -1,21 +1,21 @@
 ---
 title: SimpleEconomy Hooks
-description: Cómo obtener el EconomyProvider desde VaultPlugin y hacer instanceOf check contra SimpleEconomy para detectar la API moderna v2.
+description: How to get the EconomyProvider from VaultPlugin and perform instanceof checks against SimpleEconomy to detect the modern v2 API.
 ---
 
 # SimpleEconomy Hooks
 
-Cómo integrar tu plugin con la API nativa de Vault 2.1.0 accediendo directamente al provider via `VaultPlugin.getEconomyProvider()`.
+How to integrate your plugin with Vault 2.1.0's native API by directly accessing the provider via `VaultPlugin.getEconomyProvider()`.
 
-## Obtener el Provider desde VaultPlugin
+## Get the Provider from VaultPlugin
 
-La forma más directa y rápida:
+The most direct and fastest way:
 
 ```java
 import net.milkbowl.vault.VaultPlugin;
 import net.milkbowl.vault.economy.SimpleEconomy;
 
-public class HookVault {
+public class VaultHook {
 
     private SimpleEconomy economy;
 
@@ -25,17 +25,17 @@ public class HookVault {
             return false;
         }
 
-        // ✅ Detectar si es Vault 2.x con SimpleEconomy moderno
+        // ✅ Detect if it's Vault 2.x with modern SimpleEconomy
         Object provider = vault.getEconomyProvider();
 
         if (provider instanceof SimpleEconomy) {
             this.economy = (SimpleEconomy) provider;
-            getLogger().info("[Vault 2.x] Hook SimpleEconomy OK");
+            getLogger().info("[Vault 2.x] SimpleEconomy hook OK");
             return true;
         }
 
-        // Fallback a legacy API Vault 1.x (Economy.class)
-        // (Ver al final de esta página)
+        // Fallback to legacy Vault 1.x API (Economy.class)
+        // (See end of this page)
         return false;
     }
 
@@ -43,25 +43,25 @@ public class HookVault {
 }
 ```
 
-## Flowchart de Detección
+## Detection Flowchart
 
 ```
 1. VaultPlugin.getEconomyProvider()
-   ├─ instanceof SimpleEconomy?  → ✅ Moderno API v2.x
+   ├─ instanceof SimpleEconomy?  → ✅ Modern API v2.x
    └─ instanceof Economy?        → ⚠ Legacy v1.x (com.milkbowl.vault.economy.Economy)
 ```
 
-## Ejemplo Plugin Completo
+## Complete Plugin Example
 
 ```java
-package com.tuplugin;
+package com.yourplugin;
 
 import net.milkbowl.vault.VaultPlugin;
 import net.milkbowl.vault.economy.SimpleEconomy;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public final class MiEconomyAddon extends JavaPlugin {
+public final class MyEconomyAddon extends JavaPlugin {
 
     private SimpleEconomy vaultEco;
     private boolean hooked = false;
@@ -70,12 +70,12 @@ public final class MiEconomyAddon extends JavaPlugin {
     public void onEnable() {
         hooked = tryHookVault();
         if (!hooked) {
-            getLogger().severe("No se pudo enganchar a Vault SimpleEconomy");
+            getLogger().severe("Failed to hook into Vault SimpleEconomy");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
 
-        getCommand("mearmas").setExecutor(new ComandoTienda(vaultEco));
+        getCommand("myshop").setExecutor(new ShopCommand(vaultEco));
     }
 
     private boolean tryHookVault() {
@@ -97,38 +97,38 @@ public final class MiEconomyAddon extends JavaPlugin {
 }
 ```
 
-## Ventajas del Hook Directo (SimpleEconomy)
+## Advantages of Direct Hook (SimpleEconomy)
 
-| Característica | ServicesManager (clásico) | `getEconomyProvider()` |
+| Feature | ServicesManager (classic) | `getEconomyProvider()` |
 |---|---|---|
-| Cache interno | Cada `getRegistration()` lookup | Referencia directa |
-| Multi-moneda | No (solo default) | ✅ `getBalance(p, "gems")` |
-| Offline mode ✅ | Si | Si |
+| Internal cache | Each `getRegistration()` lookup | Direct reference |
+| Multi-currency | No (default only) | ✅ `getBalance(p, "gems")` |
+| Offline mode ✅ | Yes | Yes |
 | World-specific balances | No | ✅ |
-| Carga asíncrona | No | ✅ |
-| Tx events internos | No | ✅ `TransactionLogService` |
+| Async loading | No | ✅ |
+| Internal Tx events | No | ✅ `TransactionLogService` |
 
-## Extender: Acceder a Servicios Internos
+## Extend: Access Internal Services
 
-Si tu plugin depende (hard-depend) de Vault 2.1.0 puedes acceder a otros servicios:
+If your plugin hard-depends on Vault 2.1.0 you can access other services:
 
 ```java
 import net.milkbowl.vault.services.transaction.TransactionLogService;
 import net.milkbowl.vault.services.NoteService;
 import net.milkbowl.vault.services.LoanService;
 
-// Dentro del plugin:
+// Inside the plugin:
 
-NoteService notas = vault.getService(NoteService.class);
+NoteService notes = vault.getService(NoteService.class);
 TransactionLogService logs = vault.getService(TransactionLogService.class);
-LoanService prestamos = vault.getService(LoanService.class);
+LoanService loans = vault.getService(LoanService.class);
 
-// Crear billete programáticamente:
-ItemStack billete = notas.issue(player, new BigDecimal("1000"), "coins");
-player.getInventory().addItem(billete);
+// Create a note programmatically:
+ItemStack note = notes.issue(player, new BigDecimal("1000"), "coins");
+player.getInventory().addItem(note);
 ```
 
-## Comando Tienda Ejemplo
+## Example Shop Command
 
 ```java
 import net.milkbowl.vault.economy.EconomyResponse;
@@ -137,11 +137,11 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-public class ComandoTienda implements CommandExecutor {
+public class ShopCommand implements CommandExecutor {
 
     private final SimpleEconomy eco;
 
-    public ComandoTienda(SimpleEconomy eco) {
+    public ShopCommand(SimpleEconomy eco) {
         this.eco = eco;
     }
 
@@ -151,22 +151,22 @@ public class ComandoTienda implements CommandExecutor {
         Player p = (Player) s;
 
         if (a.length == 0) {
-            p.sendMessage("Usa: /tienda <comprar>");
+            p.sendMessage("Use: /shop <buy>");
             return true;
         }
 
-        if ("comprar".equalsIgnoreCase(a[0])) {
-            double precio = 250.00;
-            if (!eco.has(p, precio)) {
-                p.sendMessage("&cNecesitas " + eco.format(precio));
+        if ("buy".equalsIgnoreCase(a[0])) {
+            double price = 250.00;
+            if (!eco.has(p, price)) {
+                p.sendMessage("&cYou need " + eco.format(price));
                 return true;
             }
 
-            EconomyResponse r = eco.withdrawPlayer(p, precio);
+            EconomyResponse r = eco.withdrawPlayer(p, price);
             if (r.transactionSuccess()) {
                 p.getInventory().addItem(Material.DIAMOND_SWORD.asItemStack());
-                p.sendMessage("&aCompraste una espada de diamante");
-                p.sendMessage("&fSaldo: " + eco.format(r.balance));
+                p.sendMessage("&aYou bought a diamond sword");
+                p.sendMessage("&fBalance: " + eco.format(r.balance));
             }
         }
         return true;
@@ -174,9 +174,9 @@ public class ComandoTienda implements CommandExecutor {
 }
 ```
 
-## Fallback a Legacy Vault 1.x
+## Fallback to Legacy Vault 1.x
 
-Si debes soportar ambos (1.x y 2.x):
+If you must support both (1.x and 2.x):
 
 ```java
 private Object hookAnyEconomy() {
@@ -196,7 +196,7 @@ private Object hookAnyEconomy() {
 }
 ```
 
-## Detectar versión Vault en runtime
+## Detect Vault Version at Runtime
 
 ```java
 public static String vaultVersion() {
@@ -204,15 +204,15 @@ public static String vaultVersion() {
     return vault != null ? vault.getDescription().getVersion() : "0";
 }
 
-// Uso:
+// Usage:
 if (vaultVersion().startsWith("2.")) {
     // SimpleEconomy path
 }
 ```
 
-## Precauciones
+## Precautions
 
-- ✅ Haz `getEconomyProvider()` solo una vez en `onEnable` y guarda la referencia en un field.
-- ⚠ No llames a `Bukkit.getServicesManager().getRegistration(...)` en cada tick.
-- ⚠ En plugins soft-depend siempre valida que el provider sea `instanceof SimpleEconomy` antes de castear.
-- ✅ Usa un `PluginLoader` que espere a que Vault se habilite completamente si usas WorldGuard/ProtocolLib.
+- ✅ Call `getEconomyProvider()` only once in `onEnable` and store the reference in a field.
+- ⚠ Do not call `Bukkit.getServicesManager().getRegistration(...)` every tick.
+- ⚠ In soft-depend plugins always validate that the provider is `instanceof SimpleEconomy` before casting.
+- ✅ Use a `PluginLoader` that waits for Vault to be fully enabled if using WorldGuard/ProtocolLib.

@@ -1,15 +1,15 @@
 ---
-title: Billete físico "invalid" / no se puede canjear
-description: Por qué un billete de papel dice note.redeem.invalid. HMAC, PDC, secret.dat, multi-idioma lore, anti-dupe already_redeemed.
+title: Physical Note "invalid" / Cannot Redeem
+description: Why a paper note says note.redeem.invalid. HMAC, PDC, secret.dat, multi-language lore, anti-dupe already_redeemed.
 ---
 
-# FAQ: billete físico inválido (`note.redeem.invalid`)
+# FAQ: Invalid Physical Note (`note.redeem.invalid`)
 
-Al hacer **right click** con un billete `PAPER` aparece el mensaje `note.redeem.invalid` o `note.redeem.already_redeemed`. Aquí los casos por orden de probabilidad.
+When **right-clicking** with a `PAPER` note the message `note.redeem.invalid` or `note.redeem.already_redeemed` appears. Here are the cases in order of probability.
 
-## 1. El billete ya fue canjeado (`already_redeemed`)
+## 1. The note was already redeemed (`already_redeemed`)
 
-Cuando un billete se canjea con éxito, `redeemNote()` guarda el `noteId` en `redeemed_notes.yml`:
+When a note is successfully redeemed, `redeemNote()` saves the `noteId` in `redeemed_notes.yml`:
 
 ```yaml
 redeemed:
@@ -17,7 +17,7 @@ redeemed:
   - 73af99c1be22f0a1
 ```
 
-Si vuelven a intentar canjear la **misma ID** (duplicado por /give, inventario creativo, plugin duplicador...):
+If they try to redeem the **same ID** again (duplicate via /give, creative inventory, duplicator plugin...):
 ```java
 if (redeemed.containsKey(noteId)) {
     player.sendMessage("note.redeem.already_redeemed");
@@ -25,54 +25,54 @@ if (redeemed.containsKey(noteId)) {
 }
 ```
 
-**Esta comprobación es GLOBAL**, no por jugador — si PlayerA sacó $100, canjeó, luego PlayerB intenta canjear un papel con la misma firma HMAC, se rechaza.
+**This check is GLOBAL**, not per player — if PlayerA withdrew $100, redeemed, then PlayerB tries to redeem a paper with the same HMAC signature, it is rejected.
 
-## 2. `note-secret.dat` se regeneró / no coincide
+## 2. `note-secret.dat` was regenerated / does not match
 
-La firma `HMAC-SHA256` usa una clave de 32 bytes alojada en `.note-secret.dat` (oculta). Si borras el archivo, en el próximo arranque `PhysicalNoteService.generateSecret()` crea una clave **nueva y diferente**.
+The `HMAC-SHA256` signature uses a 32-byte key stored in `.note-secret.dat` (hidden). If you delete the file, on the next startup `PhysicalNoteService.generateSecret()` creates a **new and different** key.
 
-Consecuencia: **todos los billetes antiguos generados con la otra clave** devolverán HMAC erróneo → `invalid`.
+Consequence: **all old notes generated with the other key** will return wrong HMAC → `invalid`.
 
-**Regla crítica**: nunca borres `.note-secret.dat` sin migrar billetes antes. Haz backup.
+**Critical rule**: never delete `.note-secret.dat` without migrating notes first. Make backups.
 
-## 3. Fallo de capa: PDC no disponible + lore corrupto
+## 3. Layer failure: PDC not available + corrupt lore
 
-`extractNoteData()` sigue el orden:
+`extractNoteData()` follows this order:
 
-1. **PDC 1.14+** → intenta leer `note_id`, `note_amount`, ..., `note_sig` via reflection. Si las 6 claves existen y la firma `hmac(noteId|cid|amount|issuerId|issuedAt) == sig` → acepta.
-2. **Fallback Lore** → solo si PDC no existe o falló la firma. Parsea las líneas del lore buscando prefijos i18n + la línea `§8SIG: <hash>`. Valida `hmac(noteId|currency|amount) == sig`.
+1. **PDC 1.14+** → tries to read `note_id`, `note_amount`, ..., `note_sig` via reflection. If all 6 keys exist and the signature `hmac(noteId|cid|amount|issuerId|issuedAt) == sig` → accepts.
+2. **Fallback Lore** → only if PDC does not exist or the signature failed. Parses the lore lines looking for i18n prefixes + the `§8SIG: <hash>` line. Validates `hmac(noteId|currency|amount) == sig`.
 
-Si en un servidor Paper 1.20+ le pegas lore de texto pero el PDC fue editado manualmente (NBT-editor) la firma falla → vuelve a intentar por lore y si el lore tampoco cuadra, `note.redeem.invalid`.
+If on a Paper 1.20+ server you paste text lore but the PDC was manually edited (NBT-editor) the signature fails → falls back to try via lore and if the lore also doesn't match, `note.redeem.invalid`.
 
-## 4. Etiquetas del lore no coinciden con los 11 idiomas
+## 4. Lore tags do not match the 11 languages
 
-`extractFallback()` usa listas dinámicas generadas de `messages_*.yml` pero también **fallback hardcodeados** (Español, Inglés, Portugués, Francés, Alemán, Neerlandés, Polaco, Ruso, Chino simplificado, Chino tradicional, Hindi).
+`extractFallback()` uses dynamic lists generated from `messages_*.yml` but also **hardcoded fallbacks** (Spanish, English, Portuguese, French, German, Dutch, Polish, Russian, Simplified Chinese, Traditional Chinese, Hindi).
 
-Si un billete se generó con un plugin de traducción externa que cambió el texto a algo NO contemplado (ej: "Valor:" en vez de "Importe:") → el parser no encuentra la línea → devuelve `null` → `invalid`.
+If a note was generated with an external translation plugin that changed the text to something NOT contemplated (e.g.: "Value:" instead of "Amount:") → the parser doesn't find the line → returns `null` → `invalid`.
 
-Diagnóstico: rompe un billete y pégale `/item info`. Revisa que las líneas sean del estilo:
+Diagnosis: break a note and paste it with `/item info`. Check that the lines are in the style of:
 ```
-Moneda: $
-Importe: 500
-Emisor: Notch
-Nº serie: a1b2c3d4e5f60789
-Right click para canjear
+Currency: $
+Amount: 500
+Issuer: Notch
+Serial no: a1b2c3d4e5f60789
+Right click to redeem
 SIG: abcdef123456...
 ```
 
-## 5. `parseAmountLoose` no reconoce decimales raros
+## 5. `parseAmountLoose` does not recognize rare decimals
 
-Lore generado en locale francés (`1 000,50 €`) o chino (`1,234.56`) con separadores extraños. El parser admite `.` como miles y `,` como decimal, o al revés, según cual aparezca en última posición como separador.
+Lore generated in French locale (`1 000,50 €`) or Chinese (`1,234.56`) with strange separators. The parser accepts `.` as thousands and `,` as decimal, or the other way around, depending on which appears last as the separator.
 
-Si el valor es `1,,50` o `1.2.3.4` la limpieza regex `[^0-9.,]` + heurística falla y devuelve null.
+If the value is `1,,50` or `1.2.3.4` the regex cleanup `[^0-9.,]` + heuristic fails and returns null.
 
-## 6. `looksLikeNote()` pero no es válido
+## 6. `looksLikeNote()` but not valid
 
-Si el papel lleva palabras como "Billete", "Note", "Billet", "Schein"..., pero NO tiene firma HMAC (fue creado por un jugador con `ItemMeta lore` manual), `PhysicalNoteService.onInteract()` envía `note.redeem.invalid` y cancela el evento para evitar confusión:
+If the paper carries words like "Note", "Billet", "Schein"..., but does NOT have an HMAC signature (it was created by a player with manual `ItemMeta lore`), `PhysicalNoteService.onInteract()` sends `note.redeem.invalid` and cancels the event to avoid confusion:
 ```java
 if (looksLikeNote(stack)) {
     p.sendMessage(messages.chat("note.redeem.invalid"));
     event.setCancelled(true);
 }
 ```
-Es una protección para que no se hagan pasar ítems cualquiera por billetes "de mentira".
+This is a protection so that arbitrary items cannot be passed off as "fake" notes.

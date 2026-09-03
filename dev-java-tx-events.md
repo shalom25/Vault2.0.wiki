@@ -1,15 +1,15 @@
 ---
 title: Transaction Logs & Events
-description: Registrar transacciones con TransactionLogService y escuchar eventos usando TxRecord.Builder y tipos TxType en Vault 2.1.0.
+description: Record transactions with TransactionLogService and listen to events using TxRecord.Builder and TxType types in Vault 2.1.0.
 ---
 
 # Transaction Logs & Events
 
-Sistema de auditoría transaccional con `TransactionLogService`, eventos custom y `TxRecord.Builder`.
+Transactional audit system with `TransactionLogService`, custom events, and `TxRecord.Builder`.
 
 ## TransactionLogService
 
-Servicio singleton para grabar transacciones en JSON diario + MySQL.
+Singleton service for recording transactions to daily JSON + MySQL.
 
 ```java
 import net.milkbowl.vault.services.transaction.TransactionLogService;
@@ -17,73 +17,73 @@ import net.milkbowl.vault.services.transaction.TxRecord;
 import net.milkbowl.vault.services.transaction.TxType;
 
 @Service
-public class MiServicio {
+public class MyService {
 
     private final TransactionLogService tx;
 
-    public MiServicio(TransactionLogService tx) {
+    public MyService(TransactionLogService tx) {
         this.tx = tx;
     }
 
-    public void grabarTransferencia(UUID from, UUID to, double amount, String currency) {
+    public void recordTransfer(UUID from, UUID to, double amount, String currency) {
         TxRecord record = TxRecord.builder()
             .type(TxType.TRANSFER)
             .fromUuid(from)
             .toUuid(to)
             .amount(new BigDecimal(amount))
             .currency(currency)
-            .reason("Pago manual")
+            .reason("Manual payment")
             .timestamp(System.currentTimeMillis())
             .build();
 
-        tx.record(record); // Persistido de forma asíncrona
+        tx.record(record); // Persisted asynchronously
     }
 }
 ```
 
 ## TxType
 
-Enumerado con todos los tipos de transacción soportados:
+Enum with all supported transaction types:
 
-| TxType | Descripción |
+| TxType | Description |
 |---|---|
-| `DEPOSIT` | Ingreso por /deposit o admin |
-| `WITHDRAW` | Retiro por /withdraw o admin |
-| `TRANSFER` | Pago /pay entre jugadores |
-| `PAY_PENDING` | Pago offline pendiente |
-| `PAY_PENDING_CLAIMED` | Pago reclamado al conectar |
-| `CHARGE_REQUEST` | Cobro pendiente (solicitud) |
-| `CHARGE_PAID` | Cobro aprobado |
-| `BANK_DEPOSIT` | Depósito en banco GUI |
-| `BANK_WITHDRAW` | Retiro de banco GUI |
-| `INTEREST` | Interés del banco (crédito) |
-| `TAX` | Impuesto al movimiento (debito) |
-| `NOTE_ISSUED` | Billete físico creado |
-| `NOTE_REDEEMED` | Billete canjeado |
-| `NOTE_DUPE_DETECTED` | Intento de duplicado HMAC |
-| `LOAN_GRANTED` | Préstamo otorgado |
-| `LOAN_PAYMENT` | Cuota pagada |
-| `LOAN_DEFAULT` | Préstamo en mora |
-| `LOAN_EFFECT_APPLIED` | Efecto de mora activado |
+| `DEPOSIT` | Deposit via /deposit or admin |
+| `WITHDRAW` | Withdraw via /withdraw or admin |
+| `TRANSFER` | /pay payment between players |
+| `PAY_PENDING` | Pending offline payment |
+| `PAY_PENDING_CLAIMED` | Payment claimed on connect |
+| `CHARGE_REQUEST` | Pending charge (request) |
+| `CHARGE_PAID` | Approved charge |
+| `BANK_DEPOSIT` | Deposit in bank GUI |
+| `BANK_WITHDRAW` | Withdrawal from bank GUI |
+| `INTEREST` | Bank interest (credit) |
+| `TAX` | Movement tax (debit) |
+| `NOTE_ISSUED` | Physical bank note created |
+| `NOTE_REDEEMED` | Note redeemed |
+| `NOTE_DUPE_DETECTED` | HMAC duplicate attempt |
+| `LOAN_GRANTED` | Loan granted |
+| `LOAN_PAYMENT` | Installment paid |
+| `LOAN_DEFAULT` | Loan in default |
+| `LOAN_EFFECT_APPLIED` | Default effect activated |
 | `ECO_GIVE` | `/eco give` |
 | `ECO_TAKE` | `/eco take` |
 | `ECO_SET` | `/eco set` |
 | `ECO_RESET` | `/eco reset` |
-| `IMPORT_FROM_ESSENTIALS` | Importación Essentials |
-| `WORLD_TRANSFER` | Transferencia inter-mundo |
-| `ADMIN_ADJUSTMENT` | Ajuste manual admin |
+| `IMPORT_FROM_ESSENTIALS` | Essentials import |
+| `WORLD_TRANSFER` | Inter-world transfer |
+| `ADMIN_ADJUSTMENT` | Manual admin adjustment |
 
 ## TxRecord.Builder
 
 ```java
-// Ejemplo completo: préstamo con cuota
-TxRecord prestamo = TxRecord.builder()
+// Complete example: loan with installment
+TxRecord loan = TxRecord.builder()
     .type(TxType.LOAN_GRANTED)
-    .fromUuid(UUID_ZERO)           // Desde el sistema
-    .toUuid(prestatario.getUniqueId())
+    .fromUuid(UUID_ZERO)           // From the system
+    .toUuid(borrower.getUniqueId())
     .amount(new BigDecimal("5000.00"))
     .currency("coins")
-    .reason("Préstamo personal - 12 cuotas")
+    .reason("Personal loan - 12 installments")
     .extra(extra -> extra
         .put("loan_id", loan.getId())
         .put("installments", 12)
@@ -92,20 +92,20 @@ TxRecord prestamo = TxRecord.builder()
     .metadata(meta -> meta
         .world("survival")
         .server("srv01")
-        .plugin("MiPluginAutorizador")
+        .plugin("MyAuthorizerPlugin")
         .ipAddress("192.168.1.45")
     )
     .timestamp(System.currentTimeMillis())
     .build();
 
-tx.record(prestamo);
+tx.record(loan);
 ```
 
-Campos `extra` y `metadata` son `Map<String, Object>` y se serializan a JSON libremente.
+Fields `extra` and `metadata` are `Map<String, Object>` and serialize freely to JSON.
 
-## Escuchar Eventos
+## Listening to Events
 
-Vault lanza eventos `TransactionEvent` para canal EventBus.
+Vault fires `TransactionEvent` events through the EventBus channel.
 
 ### TransactionEvent
 
@@ -114,101 +114,101 @@ import net.milkbowl.vault.api.events.TransactionEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-public class MiListener implements Listener {
+public class MyListener implements Listener {
 
     @EventHandler
-    public void onTransaccion(TransactionEvent event) {
+    public void onTransaction(TransactionEvent event) {
         TxRecord tx = event.getTxRecord();
 
-        // Filtro por tipo:
+        // Filter by type:
         if (tx.type() == TxType.NOTE_DUPE_DETECTED) {
             Player admin = Bukkit.getPlayer(tx.toUuid());
             if (admin != null) {
-                admin.sendMessage("&c⚠ Billete fraudulento detectado!");
+                admin.sendMessage("&c⚠ Fraudulent note detected!");
             }
             return;
         }
 
-        // Log a Discord por webhook (tus propios hooks):
+        // Log to Discord via webhook (your own hooks):
         if (tx.type() == TxType.TRANSFER && tx.amount().doubleValue() > 100_000) {
             DiscordWebhook.send(tx.toString());
         }
 
-        // Cancelar (soporta Cancellable):
-        if (tx.type() == TxType.TRANSFER && esBlacklist(tx.toUuid())) {
+        // Cancel (supports Cancellable):
+        if (tx.type() == TxType.TRANSFER && isBlacklist(tx.toUuid())) {
             event.setCancelled(true);
-            event.setCancelReason("Destino en lista negra");
+            event.setCancelReason("Destination is blacklisted");
         }
     }
 }
 ```
 
-### Register en Plugin
+### Register in Plugin
 
 ```java
 @Override
 public void onEnable() {
-    getServer().getPluginManager().registerEvents(new MiListener(), this);
+    getServer().getPluginManager().registerEvents(new MyListener(), this);
 }
 ```
 
-## Tipos de Eventos Específicos
+## Specific Event Types
 
-| Evento | Fires |
+| Event | Fires |
 |---|---|
-| `BankDepositEvent` | Depósito en GUI banco |
-| `BankWithdrawEvent` | Retiro en GUI banco |
-| `LoanGrantedEvent` | Préstamo aprobado |
-| `LoanPaymentEvent` | Cuota pagada |
-| `NoteIssuedEvent` | Billete creado |
-| `NoteRedeemedEvent` | Billete canjeado |
-| `ChargeRequestedEvent` | Cobro pendiente creado |
-| `ChargePaidEvent` | Cobro pagado |
-| `OfflinePayQueuedEvent` | Pago offline en cola |
-| `OfflinePayClaimedEvent` | Pago offline reclamado |
-| `BalanceChangeEvent` | Cualquier cambio de balance |
+| `BankDepositEvent` | Deposit in bank GUI |
+| `BankWithdrawEvent` | Withdrawal in bank GUI |
+| `LoanGrantedEvent` | Loan approved |
+| `LoanPaymentEvent` | Installment paid |
+| `NoteIssuedEvent` | Note created |
+| `NoteRedeemedEvent` | Note redeemed |
+| `ChargeRequestedEvent` | Pending charge created |
+| `ChargePaidEvent` | Charge paid |
+| `OfflinePayQueuedEvent` | Offline payment queued |
+| `OfflinePayClaimedEvent` | Offline payment claimed |
+| `BalanceChangeEvent` | Any balance change |
 
-### Ejemplo: Tax sobre Transferencia
+### Example: Tax on Transfer
 
 ```java
 import net.milkbowl.vault.api.events.BalanceChangeEvent;
 
 @EventHandler
-public void impuestoTransferencia(BalanceChangeEvent event) {
+public void transferTax(BalanceChangeEvent event) {
     if (!event.isWithdraw()) return;
 
-    double monto = event.getAmount();
-    double impuesto = monto * 0.02;   // 2%
+    double amount = event.getAmount();
+    double tax = amount * 0.02;   // 2%
 
-    // Aplica impuesto
-    SimpleEconomy eco = MiPlugin.getEconomy();
+    // Apply tax
+    SimpleEconomy eco = MyPlugin.getEconomy();
     eco.depositPlayer(
         Bukkit.getOfflinePlayer(UUID.fromString("00000000-0000-0000-0000-000000000000")),
-        impuesto
+        tax
     );
 }
 ```
 
-## Consultas Historial (TransactionLogService)
+## History Queries (TransactionLogService)
 
 ```java
-// Últimas 20 transacciones de un jugador
-List<TxRecord> ultimas = tx.lastN(player.getUniqueId(), 20);
+// Last 20 transactions for a player
+List<TxRecord> recent = tx.lastN(player.getUniqueId(), 20);
 
-// Filtrado + paginado (para GUI 45 slots)
-Page<TxRecord> pagina = tx.query()
+// Filtering + pagination (for 45-slot GUI)
+Page<TxRecord> page = tx.query()
     .where(player = player.getUniqueId())
     .where(type = TxType.TRANSFER)
     .orderByDesc("timestamp")
-    .page(1, 45);   // 45 items para GUI paginada
+    .page(1, 45);   // 45 items for paginated GUI
 
-pagina.items().forEach(System.out::println);
-pagina.totalPages();
+page.items().forEach(System.out::println);
+page.totalPages();
 ```
 
-## Consistencia
+## Consistency
 
-- El evento `TransactionEvent` es **antes** de persistir. Cancelar evita grabar en log.
-- `tx.record()` es asíncrono, no bloquea.
-- JSON diario se escribe en `plugins/Vault/logs/yyyy-MM-dd.json`.
-- MySQL almacena en tabla `vault_transactions` (si `use_mysql: true`).
+- The `TransactionEvent` is **before** persistence. Canceling prevents writing to the log.
+- `tx.record()` is asynchronous, non-blocking.
+- Daily JSON is written to `plugins/Vault/logs/yyyy-MM-dd.json`.
+- MySQL stores in the `vault_transactions` table (if `use_mysql: true`).

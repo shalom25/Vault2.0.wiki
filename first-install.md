@@ -1,83 +1,83 @@
 ---
 title: First Install
-description: Requisitos (Java 17/21, Spigot 1.8.8+), instalación paso a paso, colocación del JAR, primer arranque, comprobación PlaceholderAPI y MySQL.
+description: Requirements (Java 17/21, Spigot 1.8.8+), step-by-step installation, JAR placement, first boot, PlaceholderAPI and MySQL checks.
 ---
 
 # 🚀 First Install
 
-Sigue estos pasos para montar **Vault v2.1.0** desde cero en tu servidor Spigot / Paper / Purpur.
+Follow these steps to set up **Vault v2.1.0** from scratch on your Spigot / Paper / Purpur server.
 
 ---
 
-## ✅ Requisitos mínimos
+## ✅ Minimum requirements
 
-| Capa | Requisito | Rango soportado | Nota |
+| Layer | Requirement | Supported range | Note |
 | :--- | :--- | :--- | :--- |
-| ☕ Java | JDK / JRE | **17 LTS** o **21 LTS** | El JAR se distribuye en dos sabores: `vault-2.1.0-java17.jar` y `vault-2.1.0-java21.jar`. No mezcles versiones. |
-| 📦 Server | Spigot / Paper / Purpur / Folia | **1.8.8 – 1.21.x** | `api-version: 1.13` en plugin.yml, pero el plugin shimpea handlers para 1.8.8. |
-| 🔌 SoftDepends | LuckPerms, PlaceholderAPI, SkinsRestorer | (cualquier stable) | No son obligatorios; si están presentes Vault se integra auto. |
-| 🗄️ Base de datos | YAML (default) / MySQL 8.0+ / MariaDB 10.6+ | opcional | MySQL requiere `storage.use_mysql: true` y un esquema + usuario con privilegios `CREATE / INSERT / SELECT / UPDATE / DELETE`. |
-| 💾 RAM heap | Recomendado mínimo | **1 GB** para MySQL activo | HikariCP pool por defecto = 10 conexiones. |
+| ☕ Java | JDK / JRE | **17 LTS** or **21 LTS** | The JAR is distributed in two flavors: `vault-2.1.0-java17.jar` and `vault-2.1.0-java21.jar`. Do not mix versions. |
+| 📦 Server | Spigot / Paper / Purpur / Folia | **1.8.8 – 1.21.x** | `api-version: 1.13` in plugin.yml, but the plugin shims handlers for 1.8.8. |
+| 🔌 SoftDepends | LuckPerms, PlaceholderAPI, SkinsRestorer | (any stable) | Not mandatory; if present, Vault auto-integrates. |
+| 🗄️ Database | YAML (default) / MySQL 8.0+ / MariaDB 10.6+ | optional | MySQL requires `storage.use_mysql: true` and a schema + user with `CREATE / INSERT / SELECT / UPDATE / DELETE` privileges. |
+| 💾 RAM heap | Recommended minimum | **1 GB** for active MySQL | Default HikariCP pool = 10 connections. |
 
 ---
 
-## 📥 Instalación (paso a paso)
+## 📥 Installation (step by step)
 
-1. **Elige el JAR correcto**
-   - Para servidores Java 17 → `vault-2.1.0-java17.jar`
-   - Para servidores Java 21 → `vault-2.1.0-java21.jar`
+1. **Choose the correct JAR**
+   - For Java 17 servers → `vault-2.1.0-java17.jar`
+   - For Java 21 servers → `vault-2.1.0-java21.jar`
 
-2. **Apaga el servidor** y coloca el JAR en tu carpeta `plugins/`:
+2. **Stop the server** and place the JAR in your `plugins/` folder:
    ```
    my_server/
    ├── spigot-1.21.1.jar
    ├── plugins/
    │   ├── PlaceholderAPI/
    │   ├── LuckPerms/
-   │   └── Vault/           ← se crea en el primer arranque
-   │   └── vault-2.1.0-java21.jar   ← PEGA AQUÍ
+   │   └── Vault/           ← created on first boot
+   │   └── vault-2.1.0-java21.jar   ← PASTE HERE
    └── ...
    ```
 
-3. **(Opcional) Instala plugins vecinos** para activar integraciones:
-   - `PlaceholderAPI.jar` → habilita `%vault_balance_formatted%`, etc.
-   - `SkinsRestorer.jar`  → las cabezas en `/pay` funcionan aunque el servidor esté en modo offline.
-   - `LuckPerms.jar`      → para gestionar los permisos `vault.*` cómodamente.
+3. **(Optional) Install neighboring plugins** to activate integrations:
+   - `PlaceholderAPI.jar` → enables `%vault_balance_formatted%`, etc.
+   - `SkinsRestorer.jar`  → heads in `/pay` work even if the server is in offline mode.
+   - `LuckPerms.jar`      → to manage `vault.*` permissions comfortably.
 
-4. **Arranca el servidor**. Verás por consola:
+4. **Start the server**. You will see in console:
    ```
    [Vault] ========================================
    [Vault]   Vault v2.1.0 (Java 21 build)
    [Vault]   Internal economy + Vault API bridge
    [Vault] ========================================
-   [Vault] Locale: en  → messages_en.yml cargado
+   [Vault] Locale: en  → messages_en.yml loaded
    [Vault] Storage: YAML  (balances.yml)
    [Vault] PlaceholderAPI detected → registered 40+ placeholders
    [Vault] SkinsRestorer detected → enabled head resolution
    [Vault] Update check: latest = v2.1.0  (you are up to date)
    ```
 
-5. **Apaga y edita `plugins/Vault/config.yml`** con tus valores (ver [Config Reference →](/wiki/config-reference)).
+5. **Stop and edit `plugins/Vault/config.yml`** with your values (see [Config Reference →](/wiki/config-reference)).
 
-6. **Vuelve a arrancar** y ejecuta desde el juego o consola:
+6. **Start again** and run from in-game or console:
    ```
-   /eco give TuNombre 10000
+   /eco give YourName 10000
    /balance
    ```
 
 ---
 
-## 🔧 Primer arranque: archivos generados
+## 🔧 First boot: generated files
 
-El primer `/reload confirm` o primer boot crea dentro de `plugins/Vault/`:
+The first `/reload confirm` or first boot creates inside `plugins/Vault/`:
 
 ```yaml
-# Estructura por defecto (v2.1.0)
-config.yml                  # Ajustes generales, moneda, storage, loans, bank, discord
-balances.yml                # Almacenamiento YAML de balances (cuando use_mysql: false)
-bank.yml                    # Balances del sistema bancario (bank_balance por UUID)
-loans.yml                   # Préstamos activos / cerrados (YamlLoanStorage)
-transactions/               # Carpeta con logs JSON diarios (DailyJsonLogWriter)
+# Default structure (v2.1.0)
+config.yml                  # General settings, currency, storage, loans, bank, discord
+balances.yml                # YAML balance storage (when use_mysql: false)
+bank.yml                    # Banking system balances (bank_balance per UUID)
+loans.yml                   # Active / closed loans (YamlLoanStorage)
+transactions/               # Folder with daily JSON logs (DailyJsonLogWriter)
     ├── 2026-09-02.json
     └── ...
 messages/
@@ -96,39 +96,39 @@ messages/
 
 ---
 
-## ✅ Comprobación post-instalación
+## ✅ Post-installation checks
 
-Ejecuta esta checklist en el juego (con OP o `vault.admin`):
+Run this checklist in-game (with OP or `vault.admin`):
 
-| Paso | Comando | Resultado esperado |
+| Step | Command | Expected result |
 | :--- | :--- | :--- |
-| 1 | `/balance` | Muestra `Your balance: 0.00 $` |
+| 1 | `/balance` | Shows `Your balance: 0.00 $` |
 | 2 | `/eco give Steve 5000` | `Steve +5000.00 $ (admin give)` |
-| 3 | `/pay Steve 1000` | Si Steve está online, le llegan 1000 al instante |
+| 3 | `/pay Steve 1000` | If Steve is online, 1000 arrives instantly |
 | 4 | `/vault top` | `#1 Steve 5000.00 $` |
 | 5 | `/vault bank deposit 3000` | `Deposited: 3000.00 $` |
 | 6 | `/vault bank balance` | `Wallet: 3000.00 $ · Bank: 3000.00 $ · Total: 6000.00 $` |
-| 7 | `/vault withdraw 500` | Recibes un papel (PhysicalNote) en el inventario |
+| 7 | `/vault withdraw 500` | You receive a paper (PhysicalNote) in inventory |
 | 8 | `/vault reload` | `Vault reloaded (language: en)` |
 
-Si todo funciona → pasa a configurar [Config Reference →](/wiki/config-reference) y elige tu idioma en [Languages →](/wiki/languages).
+If everything works → proceed to configure [Config Reference →](/wiki/config-reference) and choose your language in [Languages →](/wiki/languages).
 
 ---
 
-## ⚙️ Activar MySQL (opcional)
+## ⚙️ Enable MySQL (optional)
 
-Edita `config.yml`:
+Edit `config.yml`:
 
 ```yaml
 storage:
   use_mysql: true
   mysql:
-    host: db.miserver.com
+    host: db.myserver.com
     port: 3306
     database: vault_prod
     username: vault_user
-    password: "TuContraseñaSegura123!"
+    password: "YourSecurePassword123!"
     pool_size: 10
 ```
 
-Reinicia y busca en log: `Vault: MySQL connection pool OK (10 idle)`. Si ves **SQLException** revisa credenciales, firewall y que el esquema exista (el plugin **no crea** la base de datos; sí crea las tablas `balances` y `tx_log`).
+Restart and look in the log: `Vault: MySQL connection pool OK (10 idle)`. If you see **SQLException**, check credentials, firewall, and that the schema exists (the plugin **does not create** the database; it does create the `balances` and `tx_log` tables).

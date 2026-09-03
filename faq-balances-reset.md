@@ -1,70 +1,70 @@
 ---
-title: Saldos aparecen reseteados a 0
-description: Causas por qué los balances desaparecen: reload desordenado, cambio de storage backend, moneda por defecto, UUIDs offline vs online.
+title: Balances Appear Reset to 0
+description: Causes of why balances disappear: messy reload, storage backend change, default currency, offline vs online UUIDs.
 ---
 
-# FAQ: los saldos aparecen reseteados a 0
+# FAQ: Balances Appear Reset to 0
 
-Cuando un `/balance` devuelve `0 $` de repente, suele ser una de estas 5 causas (de más a menos frecuente).
+When a `/balance` suddenly returns `0 $`, it's usually one of these 5 causes (from most to least frequent).
 
-## 1. Cambiaste `storage.use_mysql` sin migrar datos
+## 1. You changed `storage.use_mysql` without migrating data
 
-Por defecto `use_mysql: false` → `balances.yml`.
-Si lo pones a `true` **sin migrar**, el plugin carga la tabla `vault_balances` que estará vacía.
+By default `use_mysql: false` → `balances.yml`.
+If you set it to `true` **without migrating**, the plugin loads the `vault_balances` table which will be empty.
 
-**Solución**:
-1. Vuelve a poner `use_mysql: false` temporalmente.
-2. Exporta los saldos actuales (hay plugins o scripts para volcar YAML → CSV).
-3. Importa en MySQL con `LOAD DATA LOCAL INFILE` o similar.
-4. Vuelve a activar `use_mysql: true`.
+**Solution**:
+1. Set `use_mysql: false` back temporarily.
+2. Export the current balances (there are plugins or scripts to dump YAML → CSV).
+3. Import into MySQL with `LOAD DATA LOCAL INFILE` or similar.
+4. Re-enable `use_mysql: true`.
 
-También sirve al revés: si pasaste de MySQL a YAML sin dump, `balances.yml` estará vacío.
+This also works the other way around: if you switched from MySQL to YAML without a dump, `balances.yml` will be empty.
 
-## 2. Error al recargar: `/reload` de Spigot/Paper rompe los mapas
+## 2. Reload error: Spigot/Paper `/reload` breaks the maps
 
-**`/reload` (PlugMan, etc.) NO está soportado.** Durante `onDisable → onEnable`, SimpleEconomy tiene este bloque crítico en `loadCurrencyDefinitions()`:
+**`/reload` (PlugMan, etc.) is NOT supported.** During `onDisable → onEnable`, SimpleEconomy has this critical block in `loadCurrencyDefinitions()`:
 
 ```java
 Map<String, Map<UUID, Double>> savedBalances = new HashMap<>(currencyData.size() * 2);
-// se copian los balances RAM actuales en savedBalances
-// luego se limpia currencyDefs.clear(); currencyData.clear();
-// y se vuelven a meter leyendo de disco.
+// current RAM balances are copied into savedBalances
+// then currencyDefs.clear(); currencyData.clear();
+// and they are re-inserted reading from disk.
 ```
 
-Si un `/reload` externo aborta medio proceso, la copia no ocurre y los balances RAM quedan vacíos antes de `save()`, **perdiéndose permanentemente**.
+If an external `/reload` aborts mid-process, the copy does not happen and RAM balances remain empty before `save()`, **being permanently lost**.
 
-**NUNCA USES `/RELOAD`**. Reinicia el servidor entero o, como mucho, **`/vault reload`** que solo recarga `config.yml` + `messages.yml` sin tocar estructuras.
+**NEVER USE `/RELOAD`**. Restart the entire server or, at most, **`/vault reload`** which only reloads `config.yml` + `messages.yml` without touching structures.
 
-## 3. `offline-uuid-fallback` cambió de `false → true` (o al revés)
+## 3. `offline-uuid-fallback` changed from `false → true` (or the other way)
 
-La clave es el UUID. Si tu servidor era `online-mode=true` y cambias a `online-mode=false` (o cambias la IP del servidor y se regenera el `server.properties`), todos los UUID cambian.
+The key is the UUID. If your server was `online-mode=true` and you change to `online-mode=false` (or change the server IP and `server.properties` gets regenerated), all UUIDs change.
 
-Ejemplo: **Notch en online-mode** = UUID `069a79f4-44e9-4726-a5be-fca90e38aaf5`. **Notch en offline-mode** = UUID `b27b1b5e-1d16-3f6b-8f0b-16f9a30c14e2`. Para Vault son dos jugadores DISTINTOS.
+Example: **Notch in online-mode** = UUID `069a79f4-44e9-4726-a5be-fca90e38aaf5`. **Notch in offline-mode** = UUID `b27b1b5e-1d16-3f6b-8f0b-16f9a30c14e2`. To Vault they are two DIFFERENT players.
 
-**Recuperación**: usa la `EssentialsImportService` técnica (mismo concepto: itera `balances.yml`, resuelve nombres a UUIDs modo actual, y escribe en el nuevo destino).
+**Recovery**: use the `EssentialsImportService` technique (same concept: iterate `balances.yml`, resolve names to UUIDs in current mode, and write to the new destination).
 
-## 4. Borraste accidentalmente `balances.yml` / `bank_balances.yml`
+## 4. You accidentally deleted `balances.yml` / `bank_balances.yml`
 
-Es la causa más evidente pero pasa por descuido. El plugin regenera los ficheros vacíos si no existen → todo a 0.
+It's the most obvious cause but happens by carelessness. The plugin regenerates empty files if they don't exist → everything goes to 0.
 
-**Medidas preventivas**:
-- Haz backups automáticos diarios de `plugins/Vault/`
-- Activa `storage.use_mysql: true` (menos riesgo de pérdida por borrado de fichero)
-- El billete de banco y los billetes físicos tienen HMAC, pero si borras el `.note-secret.dat`, al regenerarse ningún billete antiguo valida (ver FAQ de billetes).
+**Preventive measures**:
+- Make automatic daily backups of `plugins/Vault/`
+- Enable `storage.use_mysql: true` (less risk of loss due to file deletion)
+- Bank notes and physical notes have HMAC, but if you delete `.note-secret.dat`, upon regeneration no old notes will validate (see Notes FAQ).
 
-## 5. Cambiaste la sección `currencies.default` por otro nombre
+## 5. You changed the `currencies.default` section to another name
 
-Antes:
+Before:
 ```yaml
-# Sin sección currencies → todo bajo currency.*
+# No currencies section → everything under currency.*
 ```
-Ahora:
+Now:
 ```yaml
 currencies:
-  euros:  # <- NO se llama "default"
+  euros:  # <- NOT called "default"
     symbol: "€"
 ```
 
-`SimpleEconomy` coge como `defaultCurrencyId` la primera entrada o la marcada `default: true`. Si los balances estaban guardados bajo la moneda `default` y tú renombras el ID a `euros`, los datos siguen ahí pero bajo una clave distinta.
+`SimpleEconomy` picks as `defaultCurrencyId` the first entry or the one marked `default: true`. If balances were stored under the `default` currency and you rename the ID to `euros`, the data is still there but under a different key.
 
-**Regla**: la primera moneda que definas (y la que quieras que use la API legacy) **debe seguir llamándose `default`**, o marca una con `default: true`.
+**Rule**: the first currency you define (and the one you want the legacy API to use) **must still be called `default`**, or mark one with `default: true`.

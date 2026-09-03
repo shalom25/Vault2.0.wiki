@@ -1,25 +1,25 @@
 ---
 title: Discord Webhook
-description: Notificaciones a Discord sin librerías externas usando java.net.http.HttpClient. Alertas de transacciones grandes, anti-dupe y fallos de persistencia.
+description: Discord notifications without external libraries using java.net.http.HttpClient. Alerts for large transactions, anti-dupe, and persistence failures.
 ---
 
 # Discord Webhook Notifier
 
-`DiscordWebhookNotifier` envía alertas embebidas a un canal de Discord cuando se producen eventos relevantes. Todo con la API estándar **`java.net.http.HttpClient` (Java 11+)** — sin JDA, sin OkHttp, sin dependencias externas.
+`DiscordWebhookNotifier` sends embedded alerts to a Discord channel when relevant events occur. All using the standard **`java.net.http.HttpClient` (Java 11+)** API — no JDA, no OkHttp, no external dependencies.
 
-## Configuración
+## Configuration
 
 ```yaml
 discord:
-  webhook_url: ""              # ← Déjalo vacío para desactivar
-  threshold_amount: 100000     # Notifica si |tx| > umbral
+  webhook_url: ""              # ← Leave empty to disable
+  threshold_amount: 100000     # Notify if |tx| > threshold
   username: "Vault Bot"
-  avatar_url: ""               # URL avatar opcional
+  avatar_url: ""               # optional avatar URL
 ```
 
-**Condición de activación**: `enabled = !webhook_url.isEmpty() && HttpClient != null`. Si la JVM no puede instanciar `HttpClient.newBuilder()`, el notifier queda silenciosamente desactivado.
+**Activation condition**: `enabled = !webhook_url.isEmpty() && HttpClient != null`. If the JVM cannot instantiate `HttpClient.newBuilder()`, the notifier is silently disabled.
 
-## `HttpClient` (sin librerías externas)
+## `HttpClient` (No External Libraries)
 
 ```java
 HttpClient.newBuilder()
@@ -28,61 +28,61 @@ HttpClient.newBuilder()
   .build();
 ```
 
-Cada petición usa:
-- `HttpRequest.BodyPublishers.ofString(json, UTF_8)` — método POST JSON
-- `HttpResponse.BodyHandlers.discarding()` — no parsea respuesta
-- Timeout global 8s + `CompletableFuture.orTimeout(10s, TimeUnit.SECONDS)`
+Each request uses:
+- `HttpRequest.BodyPublishers.ofString(json, UTF_8)` — POST JSON method
+- `HttpResponse.BodyHandlers.discarding()` — does not parse response
+- Global 8s timeout + `CompletableFuture.orTimeout(10s, TimeUnit.SECONDS)`
 
-Códigos HTTP fuera del rango `2xx` se loguean como warning: `[Discord] Webhook returned HTTP 404`.
+HTTP codes outside the `2xx` range are logged as a warning: `[Discord] Webhook returned HTTP 404`.
 
-## Alertas que dispara un embed
+## Events That Trigger an Embed
 
-Se registra `DiscordWebhookNotifier` como listener del `TransactionLogService`:
+`DiscordWebhookNotifier` is registered as a listener of `TransactionLogService`:
 
-| Evento disparador          | Embed color | Regla / campos clave                                          |
-|---------------------------|-------------|---------------------------------------------------------------|
-| Transacción > threshold   | Verde/Rojo  | `|amount| >= threshold_amount`. Máximo 5 por batch.           |
-| Anti-dupe window detecta  | Naranja/Rojo| `hard=true` rojo 0xff0000, `soft=false` naranja 0xffa500.     |
-| Flush lote con error      | Rojo        | `buildErrorEmbed` — `batch_size` + excepción truncada 400 chars |
+| Trigger Event               | Embed Color | Rule / Key Fields                                                    |
+|--------------------------|-------------|-----------------------------------------------------------------------|
+| Transaction > threshold | Green/Red   | `|amount| >= threshold_amount`. Max 5 per batch.                    |
+| Anti-dupe window detects  | Orange/Red  | `hard=true` red 0xff0000, `soft=false` orange 0xffa500.                 |
+| Batch flush with error    | Red         | `buildErrorEmbed` — `batch_size` + 400-char truncated exception    |
 
-## Estructura embed: transacción > umbral
+## Embed Structure: Transaction > Threshold
 
 ```json
 {
   "username": "Vault Bot",
   "avatar_url": "...",
   "embeds": [{
-    "title": "💸 Transacción grande: PLAYER_PAY",
-    "description": "De Notch → Player123",
+    "title": "💸 Large Transaction: PLAYER_PAY",
+    "description": "From Notch → Player123",
     "color": 65372,
     "timestamp": "2024-01-01T12:00:00.000Z",
     "fields": [
-      { "name": "TxID",    "value": "`a1b2c3d4e5f60789`", "inline": true  },
-      { "name": "Moneda",  "value": "default",           "inline": true  },
-      { "name": "Importe", "value": "**$ 1.5M**",        "inline": true  },
-      { "name": "From",    "value": "`Notch`",           "inline": true  },
-      { "name": "To",      "value": "`Player123`",       "inline": true  },
-      { "name": "Mundo",   "value": "world",             "inline": true  },
-      { "name": "Metadata","value": "• note: pago renta\n• qp: 50%", "inline": false }
+      { "name": "TxID",     "value": "`a1b2c3d4e5f60789`", "inline": true  },
+      { "name": "Currency", "value": "default",             "inline": true  },
+      { "name": "Amount",   "value": "**$ 1.5M**",          "inline": true  },
+      { "name": "From",     "value": "`Notch`",              "inline": true  },
+      { "name": "To",       "value": "`Player123`",          "inline": true  },
+      { "name": "World",    "value": "world",                "inline": true  },
+      { "name": "Metadata", "value": "• note: rent payment\n• qp: 50%", "inline": false }
     ]
   }]
 }
 ```
 
-El color depende del flujo (verde si el receptor gana, rojo si pierde). Las claves i18n para títulos/campos se buscan en:
+Color depends on flow (green if recipient gains, red if loses). i18n keys for titles/fields are looked up in:
 - `discord.threshold.title`, `discord.threshold.desc`
 - `discord.dupe.title`, `discord.error.title`
-- `discord.tx_type.PLAYER_PAY` etc. (más de 24 claves, una por TxType)
+- `discord.tx_type.PLAYER_PAY` etc. (24+ keys, one per TxType)
 - `discord.field.txid`, `discord.field.currency`, `discord.field.amount`...
 
-Todos los embeds usan el **idioma definido en `config.language`** (de los 11 soportados). Si falta la clave, se muestra el nombre crudo del TxType como fallback.
+All embeds use the **language defined in `config.language`** (of the 11 supported). If a key is missing, the raw TxType name is shown as a fallback.
 
 ## Anti-spam LRU (500 IDs)
 
-Para evitar spam ante flushes recurrentes, se usa un **`RollingLinkedHashSet extends LinkedHashSet<String>` de 500 entradas máximo**. Cuando alcanza el tamaño máximo, elimina la más antigua por inserción.
+To avoid spam from repeated flushes, a **`RollingLinkedHashSet extends LinkedHashSet<String>` of 500 max entries** is used. When it reaches max size, it evicts the oldest by insertion order.
 
-Claves registradas:
-- Transacciones normales → `txId` crudo
-- Duplicados → prefijo `DUPE:` + `txId`
+Registered keys:
+- Normal transactions → raw `txId`
+- Duplicates → `DUPE:` prefix + `txId`
 
-Si la clave ya existe en el set, el embed se descarta silenciosamente.
+If the key already exists in the set, the embed is silently discarded.

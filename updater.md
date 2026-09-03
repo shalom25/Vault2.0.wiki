@@ -1,11 +1,11 @@
 ---
 title: Updater
-description: Configurar el comprobador de actualizaciones de Vault 2.1.0 que consulta a Modrinth (ID rj9SgaYL), y comando /vault update manual.
+description: Configure the Vault 2.1.0 update checker that queries Modrinth (ID rj9SgaYL), and the manual /vault update command.
 ---
 
 # Updater (Modrinth)
 
-Vault 2.1.0 comprueba actualizaciones contra **Modrinth** (no SpigotMC). Nunca descarga el JAR automáticamente sin tu consentimiento.
+Vault 2.1.0 checks for updates against **Modrinth** (not SpigotMC). It never downloads the JAR automatically without your consent.
 
 ## Modrinth Project ID
 
@@ -13,104 +13,104 @@ Vault 2.1.0 comprueba actualizaciones contra **Modrinth** (no SpigotMC). Nunca d
 - **Project ID:** `rj9SgaYL`
 - **URL:** `https://modrinth.com/plugin/rj9SgaYL`
 
-## Habilitar / Deshabilitar
+## Enable / Disable
 
 ```yaml
 # config.yml
 updater:
-  update_check: true         # Activar comprobación
-  check_interval_minutes: 720   # Cada 12 horas
-  notify_ops_on_join: true     # Avisar a OPs al conectar
-  notify_console: true         # Avisar en consola al habilitar
-  auto_download: false         # ¡NO descarga solo! (default: false)
+  update_check: true         # Enable checking
+  check_interval_minutes: 720   # Every 12 hours
+  notify_ops_on_join: true     # Notify OPs on connect
+  notify_console: true         # Notify console on enable
+  auto_download: false         # Does NOT download alone! (default: false)
   download_channel: release    # release / beta / alpha
 ```
 
-## ¿Por qué Modrinth y no Spigot?
+## Why Modrinth and not Spigot?
 
-| Característica | Modrinth API | Spigot API |
+| Feature | Modrinth API | Spigot API |
 |---|---|---|
-| API pública documentada | ✅ v3 JSON oficial | ⚠ Web scraping no oficial |
-| Rate limit | 300 req/minute | ~1 req/minute bloqueos |
-| Version SemVer | ✅ `2.1.0-beta+build.123` | Libre (strings) |
-| MD5 / SHA512 hashes | ✅ Cada build | ⚠ No siempre |
-| Channel (release/beta) | ✅ Nativo | No |
-| CORS friendly | ✅ CDN global | No |
+| Documented public API | ✅ Official v3 JSON | ⚠ Unofficial web scraping |
+| Rate limit | 300 req/minute | ~1 req/minute blocks |
+| SemVer Versioning | ✅ `2.1.0-beta+build.123` | Free (strings) |
+| MD5 / SHA512 hashes | ✅ Every build | ⚠ Not always |
+| Channel (release/beta) | ✅ Native | No |
+| CORS friendly | ✅ Global CDN | No |
 
-## Comportamiento por defecto
+## Default behavior
 
-Cuando `update_check: true`:
+When `update_check: true`:
 
 ```
 1. Vault.onEnable()
 2.   └─ async scheduler after 120 ticks (~6s)
 3.       └─ GET https://api.modrinth.com/v3/project/rj9SgaYL/version
-4.           ├─ filtra versions por download_channel (release)
-5.           ├─ compara latest.version() vs Vault.getInstance().getVersion()
-6.           └─ si hay update → log + broadcast a ops con notify_ops_on_join
+4.           ├─ filters versions by download_channel (release)
+5.           ├─ compares latest.version() vs Vault.getInstance().getVersion()
+6.           └─ if update available → log + broadcast to ops with notify_ops_on_join
 ```
 
-## Ejemplo de Log en Consola
+## Console Log Example
 
 ```
 > [Vault] Checking Modrinth for updates...
-> [Vault] ✓ Tienes la última versión (2.1.0)
+> [Vault] ✓ You have the latest version (2.1.0)
 ```
 
-Si hay actualización:
+If there is an update:
 
 ```
-> [Vault] ⚠ NUEVA VERSIÓN DISPONIBLE
-> [Vault]   Instalada : 2.0.9
-> [Vault]   Disponible: 2.1.0
-> [Vault]   Descarga  : https://modrinth.com/plugin/rj9SgaYL/version/2.1.0
-> [Vault]   Nota: Ejecuta /vault update para actualización manual asistida
+> [Vault] ⚠ NEW VERSION AVAILABLE
+> [Vault]   Installed : 2.0.9
+> [Vault]   Available: 2.1.0
+> [Vault]   Download : https://modrinth.com/plugin/rj9SgaYL/version/2.1.0
+> [Vault]   Note: Run /vault update for assisted manual update
 ```
 
-## Comando /vault update
+## Command /vault update
 
-Permiso: `vault.update` (default: op only)
+Permission: `vault.update` (default: op only)
 
 ```
-/vault update            # Comprueba ahora y muestra info
-/vault update check      # Igual pero sin prompt
-/vault update download   # Descarga el nuevo jar en /plugins/Vault/update/
-/vault update notes      # Ver changelog de la nueva versión
+/vault update            # Check now and show info
+/vault update check      # Same but without prompt
+/vault update download   # Download the new jar into /plugins/Vault/update/
+/vault update notes      # View changelog for the new version
 ```
 
-### Ejecución paso a paso
+### Step-by-step execution
 
 ```
 > /vault update
-[Vault] Comprobando actualizaciones en Modrinth (ID: rj9SgaYL)...
-[Vault] ✓ Versión disponible: 2.1.0
+[Vault] Checking for updates on Modrinth (ID: rj9SgaYL)...
+[Vault] ✓ Available version: 2.1.0
 [Vault]   Changelog: /vault update notes
-[Vault]   ¿Instalar? escribe /vault update download en los próximos 45s.
+[Vault]   Install? Type /vault update download in the next 45s.
 ```
 
-Luego:
+Then:
 
 ```
 > /vault update download
-[Vault] Descargando Vault-2.1.0.jar (8.4 MB)
+[Vault] Downloading Vault-2.1.0.jar (8.4 MB)
 [Vault] 10% ███░░░░░░░░░░░░░░░░░
 [Vault] ...
 [Vault] 100% ███████████████████
-[Vault] ✓ Descargado OK → plugins/Vault/update/Vault-2.1.0.jar
-[Vault] SHA512 verificado ✓
-[Vault] ℹ Reinicia el servidor para aplicar (o /reload confirm)
+[Vault] ✓ Download OK → plugins/Vault/update/Vault-2.1.0.jar
+[Vault] SHA512 verified ✓
+[Vault] ℹ Restart the server to apply (or /reload confirm)
 ```
 
-## Instalación automática de Archivo
+## Automatic File Installation
 
-`auto_download: true` solo descarga, nunca carga en caliente:
+`auto_download: true` only downloads, never hot-loads:
 
 ```
 plugins/Vault/update/
-  └─ Vault-2.1.0.jar  (listo para reemplazar en próximo reinicio)
+  └─ Vault-2.1.0.jar  (ready to replace on next restart)
 ```
 
-## Implementación Interna
+## Internal Implementation
 
 ```java
 @Service
@@ -131,12 +131,12 @@ public class ModrinthUpdater {
                 var res = client.send(req, HttpResponse.BodyHandlers.ofString());
                 JsonArray arr = new Gson().fromJson(res.body(), JsonArray.class);
 
-                Version latest = filtraChannel(arr, channel, semverComparator);
+                Version latest = filterChannel(arr, channel, semverComparator);
                 if (latest.isNewerThan(current)) {
                     return Optional.of(latest);
                 }
             } catch (Exception e) {
-                logger.warn("No se pudo comprobar actualizaciones", e);
+                logger.warn("Could not check for updates", e);
             }
             return Optional.empty();
         });
@@ -146,17 +146,17 @@ public class ModrinthUpdater {
 
 ## Proxies / Offline
 
-Si tu servidor no tiene salida a internet:
+If your server has no internet access:
 
 ```yaml
 updater:
   update_check: false
 
-# Consola:
-# [Vault] Update checker deshabilitado por config.
+# Console:
+# [Vault] Update checker disabled by config.
 ```
 
-Para ambientes corporativos con proxy:
+For corporate environments with a proxy:
 
 ```yaml
 updater:
@@ -167,28 +167,28 @@ updater:
   update_check: true
 ```
 
-## Verificación de Hash SHA512
+## SHA512 Hash Verification
 
-Vault nunca instala un .jar sin validar el hash publicado por Modrinth:
+Vault never installs a .jar without validating the hash published by Modrinth:
 
 ```
 GET /v3/project/rj9SgaYL/version/2.1.0
 → files[0].hashes.sha512
    vs
-   sha512(file descargado)
-   ✓ match OK → mueve a /update/
-   ✗ mismatch → borra + log "HASH FRAUDULENTO"
+   sha512(downloaded file)
+   ✓ match OK → move to /update/
+   ✗ mismatch → delete + log "FRAUDULENT HASH"
 ```
 
-## Rate limits de Modrinth
+## Modrinth Rate limits
 
-API pública: 300 requests/minuto por IP. Vault consulta solo 2 veces al día así que nunca te golpearás.
+Public API: 300 requests/minute per IP. Vault only checks twice a day so you'll never hit it.
 
-Si tienes 1000+ instancias, puedes poner `check_interval_minutes: 1440` (1 vez al día).
+If you have 1000+ instances, you can set `check_interval_minutes: 1440` (once per day).
 
-## Comparativa `rj9SgaYL` vs `Vault` en Spigot
+## Comparison `rj9SgaYL` vs `Vault` on Spigot
 
-- **rj9SgaYL** = Proyecto oficial Vault 2.x actual en Modrinth.
-- **spigotmc.org/resources/vault.34315/** = Vault 1.x legacy (sin mantenimiento).
+- **rj9SgaYL** = Official current Vault 2.x project on Modrinth.
+- **spigotmc.org/resources/vault.34315/** = Vault 1.x legacy (unmaintained).
 
-Por eso la URL de descarga siempre debe apuntar a Modrinth.
+That's why the download URL should always point to Modrinth.

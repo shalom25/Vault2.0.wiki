@@ -1,19 +1,19 @@
 ---
 title: Currency Format
-description: Controla cómo se muestra el dinero — symbol, position (suffix/prefix), space, locale (us, eu, in, ch, fr) y ejemplos renderizados. Uso de currency.format() en Java y PlaceholderAPI %vault_balance_formatted%.
+description: Controls how money is displayed — symbol, position (suffix/prefix), space, locale (us, eu, in, ch, fr) and rendered examples. Usage of currency.format() in Java and PlaceholderAPI %vault_balance_formatted%.
 ---
 
 # 💱 Currency Format
 
-Vault v2.1.0 usa 4 claves para construir la cadena formateada que ve el jugador: `currency.symbol`, `currency.position`, `currency.space` y `currency.locale`. Tanto la API legacy `economy.format(double)` como los Placeholders `%vault_balance_formatted%` respetan estas 4 claves.
+Vault v2.1.0 uses 4 keys to build the formatted string the player sees: `currency.symbol`, `currency.position`, `currency.space` and `currency.locale`. Both the legacy API `economy.format(double)` and the Placeholders `%vault_balance_formatted%` respect these 4 keys.
 
 ---
 
-## 1. Las 4 claves del formato
+## 1. The 4 format keys
 
 ```yaml
 currency:
-  symbol: "$"          # String (soporta colores & y emojis)
+  symbol: "$"          # String (supports & color codes and emojis)
   position: suffix     # suffix | prefix
   space: true          # true → 10 $ · false → 10$
   locale: "auto"       # us | eu | uk | in | ch | fr | BCP-47 (es-ES, de-DE, pt-BR...)
@@ -21,51 +21,51 @@ currency:
 
 ---
 
-## 2. `symbol` + `position` + `space` (combinaciones)
+## 2. `symbol` + `position` + `space` (combinations)
 
-Sea `amount = 1234567.89`. Combinaciones típicas:
+Let `amount = 1234567.89`. Typical combinations:
 
-| symbol | position | space | Resultado visual (antes de locale) |
+| symbol | position | space | Visual result (before locale) |
 | :--- | :--- | :--- | :--- |
 | `$` | `prefix` | `true` | `$ 1234567.89` |
 | `$` | `prefix` | `false` | `$1234567.89` |
 | `$` | `suffix` | `true` | `1234567.89 $` |
 | `$` | `suffix` | `false` | `1234567.89$` |
 | `€` | `suffix` | `true` | `1234567.89 €` |
-| `&6💰` | `suffix` | `true` | `1234567.89 &6💰` (se colorea luego via ChatColor.translateAlternateColorCodes) |
+| `&6💰` | `suffix` | `true` | `1234567.89 &6💰` (then colored via ChatColor.translateAlternateColorCodes) |
 | `coins` | `suffix` | `true` | `1234567.89 coins` |
 
 ---
 
-## 3. `currency.locale` — presets de separadores
+## 3. `currency.locale` — separator presets
 
-El locale **sólo afecta a la parte numérica** (agrupación de miles y carácter decimal). No toca ni el símbolo ni la posición.
+The locale **only affects the numeric part** (thousands grouping and decimal character). It does not touch the symbol or position.
 
-| Preset locale | Ejemplo con 1234567.89 | Notas |
+| Locale preset | Example with 1234567.89 | Notes |
 | :--- | :--- | :--- |
-| `us` o `uk` | `1,234,567.89` | English style (comma thousands, dot decimal). |
-| `eu` | `1.234.567,89` | Europeo continental (ES, DE, IT, PT). |
+| `us` or `uk` | `1,234,567.89` | English style (comma thousands, dot decimal). |
+| `eu` | `1.234.567,89` | Continental European (ES, DE, IT, PT). |
 | `in` | `12,34,567.89` | Indian grouping (lakhs: `1,00,000` = 1 lakh; `1,00,00,000` = 1 crore). |
-| `ch` | `1'234'567.89` | Suizo (apóstrofo miles). |
-| `fr` | `1 234 567,89` | Francés (espacio fino / thin-space como thousands separator). |
-| `auto` o `""` | (el de la JVM host) | Usa `Locale.getDefault()`. Cuidado si tu host está en `en_US` pero tu comunidad es hispanohablante. |
+| `ch` | `1'234'567.89` | Swiss (apostrophe thousands). |
+| `fr` | `1 234 567,89` | French (thin-space as thousands separator). |
+| `auto` or `""` | (the host JVM's) | Uses `Locale.getDefault()`. Beware if your host is in `en_US` but your community is French-speaking. |
 
-Además de presets puedes pasar **BCP-47** directo y `DecimalFormatSymbols.getInstance(locale)` lo resolverá:
+Besides presets you can pass **BCP-47** directly and `DecimalFormatSymbols.getInstance(locale)` will resolve it:
 
 ```yaml
-locale: "es-ES"     # → equivalente a preset eu: 1.234.567,89
+locale: "es-ES"     # → equivalent to preset eu: 1.234.567,89
 locale: "de-DE"     # → preset eu
 locale: "it-IT"     # → preset eu
-locale: "pt-BR"     # → 1.234.567,89 (punto miles, coma decimal)
+locale: "pt-BR"     # → 1.234.567,89 (dot thousands, comma decimal)
 locale: "fr-FR"     # → 1 234 567,89 (preset fr)
 locale: "ja-JP"     # → 1,234,567.89 (preset us)
 ```
 
 ---
 
-## 4. Combinación completa: `locale` + `symbol` + `position`
+## 4. Full combination: `locale` + `symbol` + `position`
 
-Ejemplo para un servidor español:
+Example for a French server:
 
 ```yaml
 currency:
@@ -75,9 +75,9 @@ currency:
   locale: "eu"
 ```
 
-Resultado:
+Result:
 
-| Valor sin formatear | Valor formateado |
+| Unformatted value | Formatted value |
 | :--- | :--- |
 | `0.0` | `0,00 €` |
 | `12.5` | `12,50 €` |
@@ -87,9 +87,9 @@ Resultado:
 
 ---
 
-## 5. Uso programático en Java
+## 5. Programmatic usage in Java
 
-Tu plugin puede (y debería) usar la API `Economy.format()` en lugar de formatear manualmente, así respeta automáticamente los cambios en `config.yml` sin reinicio:
+Your plugin can (and should) use the `Economy.format()` API instead of formatting manually, so it automatically respects changes in `config.yml` without restart:
 
 ```java
 import net.milkbowl.vault.economy.Economy;
@@ -110,26 +110,26 @@ public class ShopCommand {
     }
 
     public void showPrice(Player p, double price) {
-        // eco.format() ya aplica symbol + position + space + locale y abrevia si procede
-        p.sendMessage("Cuesta: " + eco.format(price));
-        // → "Cuesta: 1.234,56 €"
+        // eco.format() already applies symbol + position + space + locale and abbreviates if applicable
+        p.sendMessage("Costs: " + eco.format(price));
+        // → "Costs: 1.234,56 €"
     }
 }
 ```
 
 ---
 
-## 6. Placeholders que respetan currency format
+## 6. Placeholders that respect currency format
 
-PlaceholderAPI es soft-depend (`softdepend: [PlaceholderAPI, ...]`) y cuando está presente se registran automáticamente:
+PlaceholderAPI is a soft-dependency (`softdepend: [PlaceholderAPI, ...]`) and when present these are registered automatically:
 
 ```
-%vault_balance%                → 1234567.89  (raw, sin símbolo, sin separadores)
-%vault_balance_formatted%      → 1.234.567,89 €  (formato completo = eco.format())
+%vault_balance%                → 1234567.89  (raw, no symbol, no separators)
+%vault_balance_formatted%      → 1.234.567,89 €  (full format = eco.format())
 %vault_currency_symbol%        → €
-%vault_eco_balance_fixed%      → 1234567.89  (siempre 2 decimales)
-%vault_eco_balance_commas%     → 1,234,567.89  (hardcodeado Locale.US, ignora config)
-%vault_eco_balance_short%      → 1,2m  (abreviatura, ver currency/abbreviation.md)
+%vault_eco_balance_fixed%      → 1234567.89  (always 2 decimals)
+%vault_eco_balance_commas%     → 1,234,567.89  (hardcoded Locale.US, ignores config)
+%vault_eco_balance_short%      → 1,2m  (abbreviation, see currency/abbreviation.md)
 ```
 
-Siguiente: [Multi-currency →](/wiki/currency/multi-currency) y [Abbreviation →](/wiki/currency/abbreviation).
+Next: [Multi-currency →](/wiki/currency/multi-currency) and [Abbreviation →](/wiki/currency/abbreviation).

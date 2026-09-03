@@ -1,41 +1,41 @@
 ---
 title: Skript
-description: Compatibilidad con Skript: hooks para pay, add, take y manejo de balances via Vault API v2.1.0.
+description: Skript compatibility: hooks for pay, add, take and balance management via Vault API v2.1.0.
 ---
 
-# Skript Compatibilidad
+# Skript Compatibility
 
-Vault 2.1.0 incluye hooks nativos con **Skript** (>= 2.7.0) para manejar dinero en tus scripts.
+Vault 2.1.0 includes native hooks with **Skript** (>= 2.7.0) to handle money in your scripts.
 
-## Requisitos
+## Requirements
 
 ```
 Skript >= 2.7.0
 Vault  2.1.0
 ```
 
-## Expresiones Disponibles
+## Available Expressions
 
-| Sintaxis Skript | Descripción |
+| Skript Syntax | Description |
 |---|---|
-| `balance of %player%` | Balance actual del jugador (moneda default) |
-| `balance of %player% in %string%` | Balance en moneda específica |
-| `(format|formatted) balance of %player%` | Balance formateado con símbolo |
-| `default currency id` | ID de la moneda por defecto |
+| `balance of %player%` | Player's current balance (default currency) |
+| `balance of %player% in %string%` | Balance in a specific currency |
+| `(format|formatted) balance of %player%` | Formatted balance with symbol |
+| `default currency id` | Default currency ID |
 
-## Efectos Disponibles
+## Available Effects
 
-| Sintaxis Skript | Alias |
+| Skript Syntax | Alias |
 |---|---|
 | `pay %player% %number%` | `add %number% money to %player%` |
 | `take %number% money from %player%` | `withdraw %number% from %player%` |
 | `set balance of %player% to %number%` | `/eco set` |
 | `reset balance of %player%` | `/eco reset` |
-| `transfer %number% money from %player% to %player%` | Transferencia |
+| `transfer %number% money from %player% to %player%` | Transfer |
 
-## Condiciones
+## Conditions
 
-| Sintaxis |
+| Syntax |
 |---|
 | `%player% has %number% money` |
 | `%player% can afford %number%` |
@@ -43,9 +43,9 @@ Vault  2.1.0
 
 ---
 
-## Ejemplos Prácticos
+## Practical Examples
 
-### Dar recompensa por matar
+### Give Kill Reward
 
 ```skript
 on death of player:
@@ -55,7 +55,7 @@ on death of player:
     send "&6+%formatted balance of attacker%" to attacker
 ```
 
-### Sistema de Casas / Precio por Bloque
+### Land Claim / Per-Block Price
 
 ```skript
 on place:
@@ -64,140 +64,140 @@ on place:
 
     if player has {_price} money:
         take {_price} money from player
-        send "&aPagaste &f%formatted {_price}% &apor colocar el bloque."
+        send "&aYou paid &f%formatted {_price}% &ato place the block."
     else:
         cancel event
-        send "&cNo tienes dinero suficiente (necesitas %formatted {_price}%)"
+        send "&cYou don't have enough money (you need %formatted {_price}%)"
 ```
 
-### Tienda Simple (Comando /shop)
+### Simple Shop (/shop Command)
 
 ```skript
 command /shop:
     trigger:
-        send "&8=========== &6TIENDA &8==========="
-        send "  &f1) &aDiamante x1  &7: &f$250"
-        send "  &f2) &aManzana x32  &7: &f$150"
+        send "&8=========== &6SHOP &8==========="
+        send "  &f1) &aDiamond x1  &7: &f$250"
+        send "  &f2) &aApple x32  &7: &f$150"
         send "  &f3) &aXP 30 lvls  &7: &f$1000"
         send "&8==============================="
-        send "&eUsa: /buy <numero>"
+        send "&eUse: /buy <number>"
 
 command /buy <integer>:
     trigger:
         set {_n} to arg 1
         if {_n} is 1:
-            set {_precio} to 250
-            if player has {_precio} money:
-                take {_precio} money from player
+            set {_price} to 250
+            if player has {_price} money:
+                take {_price} money from player
                 give 1 diamond to player
-                send "&aCompraste diamante"
+                send "&aYou bought a diamond"
             else:
-                send "&cNecesitas %formatted {_precio}%"
+                send "&cYou need %formatted {_price}%"
         else if {_n} is 2:
-            set {_precio} to 150
-            if player has {_precio} money:
-                take {_precio} money from player
+            set {_price} to 150
+            if player has {_price} money:
+                take {_price} money from player
                 give 32 apple to player
             else:
-                send "&cNo tienes suficiente dinero"
+                send "&cYou don't have enough money"
         else if {_n} is 3:
-            set {_precio} to 1000
-            if player has {_precio} money:
-                take {_precio} money from player
+            set {_price} to 1000
+            if player has {_price} money:
+                take {_price} money from player
                 give 30 levels of xp to player
             else:
-                send "&cSaldo insuficiente"
+                send "&cInsufficient balance"
 ```
 
-### Sistema de Salario Diario
+### Daily Salary System
 
 ```skript
 every day at "09:00":
     loop all players:
-        set {_salario} to 500
+        set {_salary} to 500
         if loop-player has permission "vip":
-            set {_salario} to 1500
-        pay loop-player {_salario}
-        send "&aSalario diario: &f+%formatted {_salario}%" to loop-player
+            set {_salary} to 1500
+        pay loop-player {_salary}
+        send "&aDaily salary: &f+%formatted {_salary}%" to loop-player
 ```
 
-### Kit Pago
+### Paid Kit
 
 ```skript
 command /kit pvp:
     cooldown: 1 day
     trigger:
-        set {_costo} to 750
-        if player has {_costo} money:
-            take {_costo} money from player
+        set {_cost} to 750
+        if player has {_cost} money:
+            take {_cost} money from player
             give 1 diamond sword of sharpness 5 to player
             give 1 diamond helmet of protection 4 to player
             give 1 diamond chestplate of protection 4 to player
             give 1 diamond leggings of protection 4 to player
             give 1 diamond boots of protection 4 to player
             give 16 golden apple to player
-            send "&aKit PVP comprado!"
+            send "&aPVP Kit purchased!"
         else:
             cancel the cooldown
-            send "&cTe falta: %formatted (750 - (balance of player))%"
+            send "&cYou are short: %formatted (750 - (balance of player))%"
 ```
 
 ---
 
-## Multi-moneda en Skript
+## Multi-currency in Skript
 
 ```skript
-# Moneda "gems" (definida en balances.yml currencies.gems)
+# Currency "gems" (defined in balances.yml currencies.gems)
 command /gems:
     trigger:
         set {_gems} to balance of player in "gems"
-        send "&fTienes &b%{_gems}% 💎 gemas"
+        send "&fYou have &b%{_gems}% 💎 gems"
 
 command /buygems <number>:
     trigger:
-        set {_cant} to arg 1
-        set {_precio} to {_cant} * 100   # 100 coins = 1 gema
+        set {_amt} to arg 1
+        set {_price} to {_amt} * 100   # 100 coins = 1 gem
 
-        if player has {_precio} money:
-            take {_precio} money from player
-            set balance of player in "gems" to (balance of player in "gems") + {_cant}
-            send "&a+%{_cant}% 💎"
+        if player has {_price} money:
+            take {_price} money from player
+            set balance of player in "gems" to (balance of player in "gems") + {_amt}
+            send "&a+%{_amt}% 💎"
 ```
 
 ---
 
-## Scoreboard vía Skript
+## Scoreboard via Skript
 
 ```skript
 every 20 ticks:
     loop all players:
-        set line 1 of scoreboard of loop-player to "&6Tu dinero"
+        set line 1 of scoreboard of loop-player to "&6Your money"
         set line 2 of scoreboard of loop-player to "&f  %formatted balance of loop-player%"
-        set line 4 of scoreboard of loop-player to "&7/shop para comprar"
+        set line 4 of scoreboard of loop-player to "&7/shop to buy"
 ```
 
 ---
 
-## Hook Interno
+## Internal Hook
 
-Vault 2.1.0 registra los hooks vía `SkriptHook`:
+Vault 2.1.0 registers hooks via `SkriptHook`:
 
 ```java
-// Clase interna Vault 2.1.0:
+// Vault 2.1.0 internal class:
 public class SkriptHook {
 
     public void register() {
-        // Registrar expresiones
+        // Register expressions
         ExprBalance.register();
         ExprFormattedBalance.register();
 
-        // Registrar efectos
+        // Register effects
         EffPay.register();
         EffTake.register();
         EffSetBalance.register();
         EffTransfer.register();
 
-        // Registrar condiciones
+        // Register conditions
         CondHasMoney.register();
     }
 }
@@ -206,25 +206,25 @@ public class SkriptHook {
 ## Softdepend
 
 ```yaml
-# plugin.yml de Vault:
+# Vault plugin.yml:
 softdepend:
   - Skript
 ```
 
-Si Skript no está presente, los hooks no se cargan y Vault funciona normalmente sin penalización.
+If Skript is not present, the hooks do not load and Vault works normally with no performance penalty.
 
-## Ejemplo Transferencia
+## Transfer Example
 
 ```skript
 command /payp <player> <number>:
     trigger:
         if arg 2 <= 0:
-            send "&cMonto inválido"
+            send "&cInvalid amount"
             stop
         if player has (arg 2) money:
             transfer (arg 2) money from player to arg 1
-            send "&aPagaste %formatted arg 2% a %arg 1%"
-            send "&a%player% te envió %formatted arg 2%" to arg 1
+            send "&aYou paid %formatted arg 2% to %arg 1%"
+            send "&a%player% sent you %formatted arg 2%" to arg 1
         else:
-            send "&cNo tienes %formatted arg 2%"
+            send "&cYou don't have %formatted arg 2%"
 ```

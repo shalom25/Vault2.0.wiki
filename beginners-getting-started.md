@@ -1,102 +1,102 @@
 ---
-title: Guía de inicio rápido
-description: Primeros pasos con Vault 2.1. Instalación, comandos básicos /balance /pay /eco y estructura de carpetas.
+title: Quick Start Guide
+description: First steps with Vault 2.1. Installation, basic commands /balance /pay /eco and folder structure.
 ---
 
-# Guía de inicio rápido
+# Quick Start Guide
 
-Vault 2.1 es un plugin de economía interno compatible con la API Vault clásica (**no necesitas Vault.jar**). Incluye saldos, pagos, banco con interés, préstamos, billetes físicos, top jugadores, multi-mundo y multi-moneda.
+Vault 2.1 is an internal economy plugin compatible with the classic Vault API (**you don't need Vault.jar**). It includes balances, payments, a bank with interest, loans, physical banknotes, player top charts, multi-world and multi-currency support.
 
-## 1. Instalación
+## 1. Installation
 
-1. **Descarga** `vault-2.1.0-java17.jar` (o `java21.jar` si tu servidor usa Java 21)
-2. Ponlo en la carpeta `plugins/` de tu servidor
-3. Reinicia el servidor
-4. Comprueba la consola — deberías ver:
+1. **Download** `vault-2.1.0-java17.jar` (or `java21.jar` if your server uses Java 21)
+2. Place it in your server's `plugins/` folder
+3. Restart the server
+4. Check the console — you should see:
    ```
    [Vault] Enabling Vault v2.1.0
    [Vault] Internal economy loaded — YAML storage
    ```
-   (o `MySQL storage` si activaste `storage.use_mysql: true`)
+   (or `MySQL storage` if you enabled `storage.use_mysql: true`)
 
-### Dependencias opcionales (softdepend)
+### Optional dependencies (softdepend)
 
-- **PlaceholderAPI** → habilita placeholders como `%vault_balance_formatted%`
-- **SkinsRestorer** → cabezas con skin correcto en el menú `/pay`
-- **LuckPerms** → mejor gestión de permisos (no obligatorio)
+- **PlaceholderAPI** → enables placeholders like `%vault_balance_formatted%`
+- **SkinsRestorer** → correct skin heads in the `/pay` menu
+- **LuckPerms** → better permission management (not mandatory)
 
-## 2. Carpetas y archivos creados
+## 2. Folders and files created
 
-Al primer arranque se genera `plugins/Vault/`:
+On first boot, `plugins/Vault/` is generated:
 
-| Archivo                  | Función                                                                 |
+| File                     | Purpose                                                                 |
 |--------------------------|-------------------------------------------------------------------------|
-| `config.yml`             | Ajustes generales, moneda, banco, préstamos, discord, multi-mundo      |
-| `balances.yml`           | Saldos de los jugadores (almacenamiento YAML)                          |
-| `bank_balances.yml`      | Saldos bancarios independientes                                        |
-| `messages/`              | 11 archivos `messages_xx.yml` de idiomas (en, es, fr, de... hi)        |
-| `logs/daily-YYYY-MM-DD.json` | Log JSON diario con todas las transacciones                         |
-| `offline_pay_queue.yml`  | Pagos pendientes a jugadores desconectados                              |
-| `redeemed_notes.yml`     | IDs de billetes físicos ya canjeados (anti-dupe)                       |
-| `.note-secret.dat`       | Clave HMAC de 32 bytes (oculta) — NO LA BORRES (rompe todos los billetes) |
-| `loans.yml`              | Préstamos activos/pagados/defaulted                                    |
+| `config.yml`             | General settings, currency, bank, loans, discord, multi-world          |
+| `balances.yml`           | Player balances (YAML storage)                                         |
+| `bank_balances.yml`      | Independent bank balances                                              |
+| `messages/`              | 11 `messages_xx.yml` language files (en, es, fr, de... hi)             |
+| `logs/daily-YYYY-MM-DD.json` | Daily JSON log with all transactions                               |
+| `offline_pay_queue.yml`  | Pending payments to disconnected players                               |
+| `redeemed_notes.yml`     | Already redeemed physical note IDs (anti-dupe)                         |
+| `.note-secret.dat`       | 32-byte HMAC key (hidden) — DO NOT DELETE (breaks all notes)           |
+| `loans.yml`              | Active/paid/defaulted loans                                            |
 
-## 3. Comandos básicos para jugadores
-
-```
-/balance        (alias /bal /dinero)   → Ver tu saldo
-/pay            → Abrir menú de pagos con cabezas
-/pay <jugador> <monto>  → Pagar directamente
-/vault withdraw <monto> → Sacar billetes físicos de papel
-/vault bank     → Abrir menú del banco (depositar / retirar / interés)
-/vault history  → GUI historial de tus transacciones (45 por página)
-/vault top / /vaultop [pag] → Ranking de jugadores más ricos
-/loan  | /vault loan      → Solicitar préstamo / pagar cuota / ver estado
-```
-
-## 4. Comandos de administración
+## 3. Basic player commands
 
 ```
-/vault reload              → Recarga config + messages (sin reiniciar)
-/vault update              → Comprueba updates disponibles
-/eco give <j> <cant>       → Dar dinero (ADMIN)
-/eco take <j> <cant>       → Quitar dinero (ADMIN)
-/eco set <j> <cant>        → Establecer saldo exacto (ADMIN)
-/eco reset <j>             → Poner saldo a 0 (ADMIN)
-/vault offlinepay list     → Ver pagos offline pendientes
-/vault offlinepay refund <id> → Reembolsar un pago offline
-/vault import essentials   → Importar saldos desde Essentials (si existe)
+/balance        (aliases /bal /money)  → View your balance
+/pay            → Open payment menu with player heads
+/pay <player> <amount>  → Pay directly
+/vault withdraw <amount> → Withdraw physical paper notes
+/vault bank     → Open bank menu (deposit / withdraw / interest)
+/vault history  → GUI of your transaction history (45 per page)
+/vault top / /vaultop [page] → Richest players ranking
+/loan  | /vault loan      → Request loan / pay installment / view status
 ```
 
-## 5. Permisos rápidos
+## 4. Administration commands
 
-| Permiso                | Default | Qué hace                                             |
-|------------------------|---------|------------------------------------------------------|
-| `vault.balance`        | true    | Usar `/balance`                                      |
-| `vault.pay`            | true    | Usar `/pay` completo + menú                          |
-| `vault.loan`           | true    | Solicitar y pagar préstamos                          |
-| `vault.withdraw`       | true    | Retirar billetes `/vault withdraw`                   |
-| `vault.history`        | true    | Ver su propio `/vault history`                       |
-| `vault.eco`            | op      | `/eco` completo (give/take/set/reset)                |
-| `vault.top` / `vault.eco.top` | true    | Ranking                                         |
-| `vault.offlinepay.view`| op      | Listar pagos offline                                 |
-| `vault.offlinepay.refund`| op    | Reembolsar pagos offline                             |
-| `vault.admin`          | op      | `/vault` completo                                    |
+```
+/vault reload              → Reload config + messages (without restart)
+/vault update              → Check available updates
+/eco give <p> <amount>     → Give money (ADMIN)
+/eco take <p> <amount>     → Remove money (ADMIN)
+/eco set <p> <amount>      → Set exact balance (ADMIN)
+/eco reset <p>             → Set balance to 0 (ADMIN)
+/vault offlinepay list     → View pending offline payments
+/vault offlinepay refund <id> → Refund an offline payment
+/vault import essentials   → Import balances from Essentials (if exists)
+```
 
-## 6. Configurar la moneda en 1 minuto
+## 5. Quick permissions
 
-Edita `config.yml`:
+| Permission             | Default | What it does                                            |
+|------------------------|---------|---------------------------------------------------------|
+| `vault.balance`        | true    | Use `/balance`                                          |
+| `vault.pay`            | true    | Use full `/pay` + menu                                  |
+| `vault.loan`           | true    | Request and pay loans                                   |
+| `vault.withdraw`       | true    | Withdraw notes `/vault withdraw`                        |
+| `vault.history`        | true    | View their own `/vault history`                         |
+| `vault.eco`            | op      | Full `/eco` (give/take/set/reset)                       |
+| `vault.top` / `vault.eco.top` | true    | Ranking                                     |
+| `vault.offlinepay.view`| op      | List offline payments                                   |
+| `vault.offlinepay.refund`| op    | Refund offline payments                                 |
+| `vault.admin`          | op      | Full `/vault`                                           |
+
+## 6. Configure the currency in 1 minute
+
+Edit `config.yml`:
 
 ```yaml
-language: es                    # Idioma para mensajes y embeds Discord
+language: en                    # Language for messages and Discord embeds
 currency:
-  symbol: "€"
-  position: suffix              # "100 €"
+  symbol: "$"
+  position: suffix              # "100 $"
   space: true
-  locale: "eu"                  # Separadores: 1.000,00 (estilo europeo)
+  locale: "us"                  # Separators: 1,000.00 (US style)
   abbreviate:
     decimals: 1
     suffix: {k: "k", m: "M", b: "B", t: "T"}
 ```
 
-Guarda y ejecuta **`/vault reload`** — listo.
+Save and run **`/vault reload`** — done.

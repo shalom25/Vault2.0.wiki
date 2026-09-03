@@ -1,27 +1,27 @@
 ---
 title: SkinsRestorer
-description: Integración con SkinsRestorer para mostrar cabezas con skin de jugadores en el menú de pago (/pay), soporte premium y no-premium.
+description: Integration with SkinsRestorer to display player-skull heads in the payment menu (/pay), with premium and non-premium support.
 ---
 
 # SkinsRestorer
 
-Vault 2.1.0 integra nativamente con SkinsRestorer para renderizar cabezas de jugadores con su skin real en el menú GUI de pagos (`/pay`.
+Vault 2.1.0 natively integrates with SkinsRestorer to render player heads with their real skin in the /pay GUI menu.
 
-## Características
+## Features
 
-- ✅ Cabezas con skin en GUI /pay
-- ✅ Soporte premium (perfil de Mojang)
-- ✅ Soporte no-premium (skins via SkinStorage de SkinsRestorer
-- ✅ Perfil vivo (live profile) via reflection para máxima compatibilidad
-- ✅ Fallback automático a cabeza de Steve/Alex si falla la skin
-- ✅ Compatibilidad legacy 1.8.8 mediante reflection
+- ✅ Skinned heads in /pay GUI
+- ✅ Premium support (Mojang profile)
+- ✅ Non-premium support (skins via SkinsRestorer SkinStorage)
+- ✅ Live profile via reflection for maximum compatibility
+- ✅ Automatic fallback to Steve/Alex head if skin fails
+- ✅ Legacy 1.8.8 compatibility via reflection
 
 ## PayMenuService
 
-El servicio `PayMenuService` gestiona la resolución de skins.
+The `PayMenuService` manages skin resolution.
 
 ```java
-// Ejemplo de uso interno:
+// Internal usage example:
 @Service
 public class PayMenuService {
     private final SkinResolver skinResolver;
@@ -32,19 +32,19 @@ public class PayMenuService {
 }
 ```
 
-## Modos de Resolución de Skin
+## Skin Resolution Modes
 
-| Modo | Descripción |
+| Mode | Description |
 |---|---|
-| **Premium** | Usa `Player#getPlayerProfile()` (1.18+) o GameProfile nativo |
-| **No Premium** | Consulta a `SkinsRestorerAPI#getSkinData()` |
-| **Offline** | `Bukkit.createInventory.setItemMeta(skullMeta) + setOwningPlayer() |
-| **Legacy 1.8** | Reflection sobre NMS `GameProfile` + `PropertyMap` |
+| **Premium** | Uses `Player#getPlayerProfile()` (1.18+) or native GameProfile |
+| **Non Premium** | Queries `SkinsRestorerAPI#getSkinData()` |
+| **Offline** | `Bukkit.createInventory.setItemMeta(skullMeta) + setOwningPlayer()` |
+| **Legacy 1.8** | Reflection on NMS `GameProfile` + `PropertyMap` |
 
 ## Reflection 1.8 (SkullMeta)
 
 ```java
-// Compatibilidad legacy 1.8.8 mediante reflection:
+// Legacy 1.8.8 compatibility via reflection:
 
 public ItemStack resolveLegacy(UUID uuid, String name) {
     try {
@@ -53,7 +53,7 @@ public ItemStack resolveLegacy(UUID uuid, String name) {
             .getConstructor(UUID.class, String.class)
             .newInstance(uuid, name);
 
-        // Inyectar textura desde SkinsRestorer
+        // Inject texture from SkinsRestorer
         Method getSkinData(playerName = skinRestorerAPI.getSkinData(name);
 
         return injectTexture(profile, skinData.getValue(), skinData.getSignature());
@@ -64,12 +64,12 @@ public ItemStack resolveLegacy(UUID uuid, String name) {
         profileField.setAccessible(true);
         profileField.set(meta, profile);
     } catch (Exception e) {
-        // Fallback a Steve
+        // Fallback to Steve
     }
 }
 ```
 
-## Configuración
+## Configuration
 
 ```yaml
 # config.yml
@@ -80,14 +80,14 @@ skins:
   live_profile_refresh: true
 ```
 
-## Dependencia en plugin.yml
+## Dependency in plugin.yml
 
 ```yaml
 softdepend:
   - SkinsRestorer
 ```
 
-## Detección de Plugin
+## Plugin Detection
 
 ```java
 if (Bukkit.getPluginManager().isPluginEnabled("SkinsRestorer")) {
@@ -98,24 +98,24 @@ if (Bukkit.getPluginManager().isPluginEnabled("SkinsRestorer")) {
 }
 ```
 
-## Flujo de Resolución en /pay
+## Resolution Flow in /pay
 
 ```
-1. Usuario ejecuta /pay <jugador>
-2. PayMenuService abre inventario GUI
+1. User runs /pay <player>
+2. PayMenuService opens GUI inventory
 3. SkinResolver.resolveHead(targetPlayer)
-   ├─ Premium → GameProfile con textura Mojang
-   ├─ No Premium → SkinsRestorer SkinData
-   └─ Fallback → Cabeza default
-4. Renderiza cabeza en slot de confirmación
-5. Usuario confirma pago
+   ├─ Premium → GameProfile with Mojang texture
+   ├─ Non Premium → SkinsRestorer SkinData
+   └─ Fallback → Default head
+4. Renders head in confirmation slot
+5. User confirms payment
 ```
 
-## Troubleshooting Skins
+## Skin Troubleshooting
 
-| Problema | Solución |
+| Issue | Solution |
 |---|---|
-| Cabezas sin skin en 1.8 | Asegurar que el servidor tenga `authlib` correcto |
-| Textura no carga en no-premium | Ejecutar `/sr applyskin <player>` |
-| Cabezas Steve en GUI | Verificar `skins.use_skinsrestorer: true` |
-| Lag al abrir /pay | Aumentar `cache_duration_minutes` |
+| Heads without skin in 1.8 | Ensure the server has the correct `authlib` |
+| Texture does not load on non-premium | Run `/sr applyskin <player>` |
+| Steve heads in GUI | Verify `skins.use_skinsrestorer: true` |
+| Lag when opening /pay | Increase `cache_duration_minutes` |

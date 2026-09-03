@@ -1,24 +1,24 @@
 ---
 title: Troubleshooting
-description: Guía paso a paso de resolución de problemas comunes en Vault 2.1.0: billetes inválidos, balances perdidos, pagos offline sin cobrar, colores no renderizados y textos pegados al prefix.
+description: Step-by-step guide to resolve common issues in Vault 2.1.0: invalid notes, lost balances, uncashed offline payments, unrendered colors, and text stuck to the prefix.
 ---
 
-# Troubleshooting Vault 2.1.0
+# Vault 2.1.0 Troubleshooting
 
-Sigue estos pasos en orden para diagnosticar y resolver los errores más frecuentes.
+Follow these steps in order to diagnose and resolve the most frequent errors.
 
 ---
 
-## 1. ❌ Billete inválido al canjear / crear
+## 1. ❌ Invalid note when redeeming / creating
 
-**Síntoma:** El billete físico no se valida y sale `BILLETE INVÁLIDO` o `HMAC mismatch`.
+**Symptom:** The physical note does not validate and shows `INVALID NOTE` or `HMAC mismatch`.
 
-### Paso (a): Otro idioma sin labels del fallback
+### Step (a): Another language without fallback labels
 
-Los billetes parsean el lore usando las `labels` del idioma activo. Si el servidor cambió a otro idioma pero los billetes fueron emitidos en inglés, falla el parse.
+Notes parse the lore using the `labels` of the active language. If the server switched to another language but the notes were issued in English, parsing fails.
 
 ```yaml
-# messages_es.yml   →  labels para billetes en español
+# messages_es.yml   →  labels for notes in Spanish
 note:
   label_amount: "&fValor:"
   label_currency: "&fMoneda:"
@@ -35,108 +35,108 @@ note:
   label_id: "&fID:"
 ```
 
-✅ **Solución:**
-- Mantén consistentes los labels de `note.label_*` en los 11 idiomas.
-- O usa `/vault notes migrate` para re-etiquetar todos los billetes de inventarios conocidos al idioma activo.
+✅ **Solution:**
+- Keep the `note.label_*` labels consistent across all 11 languages.
+- Or use `/vault notes migrate` to re-tag all notes from known inventories to the active language.
 
-### Paso (b): HMAC lore mismatch (firma 5 campos vs 3 campos)
+### Step (b): HMAC lore mismatch (5-field signature vs 3-field signature)
 
-Vault 2.1.0 firma con **5 campos**:
+Vault 2.1.0 signs with **5 fields**:
 ```
 uuid | amount | currency | owner | issuedAt
 ```
 
-Si un billete fue firmado con 3 campos (Vault 1.x) o 6 campos (versiones RC), `verifyHmac()` falla.
+If a note was signed with 3 fields (Vault 1.x) or 6 fields (RC versions), `verifyHmac()` fails.
 
 ```
 [Vault] ⚠ HMAC lore mismatch
-  → Esperados: 5 campos (uuid|amount|currency|owner|issuedAt)
-  → Recibidos: 3 campos (uuid|amount|currency)
+  → Expected: 5 fields (uuid|amount|currency|owner|issuedAt)
+  → Received: 3 fields (uuid|amount|currency)
 ```
 
-✅ **Solución:**
-- No cambies el orden ni número de campos del payload HMAC.
-- Si migraste desde v1.x, habilita modo migración:
+✅ **Solution:**
+- Do not change the order or number of fields in the HMAC payload.
+- If you migrated from v1.x, enable migration mode:
 
 ```yaml
 hmac:
   version: 2
-  migration: true            # acepta v1 (3 campos) y v2 (5 campos)
-  previous_secret: ""        # si rotaste la clave, pon la anterior aquí
+  migration: true            # accepts v1 (3 fields) and v2 (5 fields)
+  previous_secret: ""        # if you rotated the key, put the previous one here
   migration_duration_days: 30
 ```
 
-Luego, fuerza el re-firmado:
+Then, force re-signing:
 ```
-/vault notes re-sign-all --dry-run    # Simula
-/vault notes re-sign-all              # Re-emite billetes con firma 2.1.0
+/vault notes re-sign-all --dry-run    # Simulate
+/vault notes re-sign-all              # Re-issue notes with 2.1.0 signature
 ```
 
 ---
 
-## 2. ❌ Balance perdido al reiniciar
+## 2. ❌ Lost balance on restart
 
-**Síntoma:** Después de `/reload` o restart algunos jugadores tienen balance a 0.
+**Symptom:** After `/reload` or restart some players have balance set to 0.
 
-### Paso (a): Tarea `runTask` diferida limpiaba `CurrencyData`
+### Step (a): Deferred `runTask` was cleaning `CurrencyData`
 
-En versiones pre-2.1.0 había un bug donde una tarea `runTask` programada sin `runTaskAsynchronously` tocaba `CurrencyData#write` fuera del ciclo flush, resultando en snapshot parcial.
+In pre-2.1.0 versions there was a bug where a `runTask` scheduled without `runTaskAsynchronously` touched `CurrencyData#write` outside the flush cycle, resulting in a partial snapshot.
 
 ```
-[Vault] ⚠ Flush incompleto detectado en shutdown anterior
-        → 15,420 dirty entries no se persistieron.
+[Vault] ⚠ Incomplete flush detected on previous shutdown
+        → 15,420 dirty entries were not persisted.
 ```
 
-✅ **Arreglado en 2.1.0** con:
-- `onDisable()` espera al pool asíncrono 5 segundos.
-- `CurrencyData` usa `CopyOnWriteHashMap` inmutable durante snapshot.
+✅ **Fixed in 2.1.0** with:
+- `onDisable()` waits up to 5 seconds for the async pool.
+- `CurrencyData` uses immutable `CopyOnWriteHashMap` during snapshot.
 
-Si te pasa aún:
+If it still happens:
 ```yaml
 storage:
-  write_behind: false     # Desactiva cache write-behind
-  flush_interval_ticks: 1200   # Flush cada 60s más agresivo
-  shutdown_wait_seconds: 15    # Espera más al apagar
+  write_behind: false     # Disable write-behind cache
+  flush_interval_ticks: 1200   # Flush every 60s more aggressively
+  shutdown_wait_seconds: 15    # Wait longer on shutdown
 ```
 
-### Paso (b): Reload sin snapshot RAM
+### Step (b): Reload without RAM snapshot
 
-`/reload confirm` de Bukkit no llama `onDisable()` limpiamente y pierdes la RAM si el flush no se ejecutó.
+Bukkit's `/reload confirm` does not call `onDisable()` cleanly and you lose RAM data if the flush didn't execute.
 
-✅ **Buenas prácticas:**
-- Nunca uses `/reload`. Usa `/plugman reload Vault` o restart completo.
-- Antes de apagar: `/vault flush now` → fuerza persistencia inmediata.
-- Activa double-write:
+✅ **Best practices:**
+- Never use `/reload`. Use `/plugman reload Vault` or a full restart.
+- Before shutting down: `/vault flush now` → forces immediate persistence.
+- Enable double-write:
 
 ```yaml
 storage:
-  double_write_yaml: true   # Escribe YAML + MySQL en paralelo
+  double_write_yaml: true   # Writes YAML + MySQL in parallel
 ```
 
-Recuperación rápida si perdiste datos:
+Quick recovery if you lost data:
 ```
 /vault restore snapshot 2025-09-02T18:00
 ```
-(restaura el último JSON snapshot de `plugins/Vault/backups/`)
+(restores the latest JSON snapshot from `plugins/Vault/backups/`)
 
 ---
 
-## 3. ❌ Pagos offline sin cobrar (pay pending)
+## 3. ❌ Offline payments not cashed (pay pending)
 
-**Síntoma:** El jugador envía `/pay Notch 500` y Notch no recibe los 500 al conectar.
+**Symptom:** Player sends `/pay Notch 500` and Notch doesn't receive the 500 when connecting.
 
-### Paso (a): `pay_pending.max_on_join` demasiado bajo
+### Step (a): `pay_pending.max_on_join` too low
 
 ```yaml
 pay_pending:
-  max_per_player: 20     # Max cobros pendientes por jugador
-  max_on_join: 5         # ⚠ Solo procesa 5 por join; el resto espera
-  batch_delay_ticks: 40  # Espera 2s antes de procesar
+  max_per_player: 20     # Max pending charges per player
+  max_on_join: 5         # ⚠ Only processes 5 per join; rest waits
+  batch_delay_ticks: 40  # Wait 2s before processing
 ```
 
-Si `max_on_join: 5` y el jugador tiene 12 pagos pendientes, los últimos 7 quedan en cola hasta el siguiente login.
+If `max_on_join: 5` and the player has 12 pending payments, the last 7 stay in queue until the next login.
 
-✅ **Solución:**
+✅ **Solution:**
 ```yaml
 pay_pending:
   max_on_join: 50
@@ -145,24 +145,24 @@ pay_pending:
   max_total_queue: 1000
 ```
 
-Ver cola:
+Check queue:
 ```
 /vault pending list Notch
 ---
-Pagos pendientes de Notch: 12
+Notch pending payments: 12
   #1  +500 coins  PlayerA  2h
   #2  +120 coins  PlayerB  5h
   ...
 ```
 
-Forzar entrega:
+Force delivery:
 ```
-/vault pending deliver Notch  (entrega todos los pendientes)
+/vault pending deliver Notch  (delivers all pending)
 ```
 
-### Paso (b): Permisos `charge.*` bloqueados
+### Step (b): `charge.*` permissions blocked
 
-Si el pagador no tiene `vault.charge.request` o el receptor no tiene `vault.charge.accept`, el cobro se marca `DENIED`.
+If the payer does not have `vault.charge.request` or the recipient does not have `vault.charge.accept`, the charge is marked `DENIED`.
 
 ```
 /vault pending inspect 12345
@@ -171,10 +171,10 @@ ChargeRequest id=12345
   from: PlayerA
   to: Notch
   amount: 500 coins
-  status: DENIED  (receptor lacks vault.charge.accept)
+  status: DENIED  (recipient lacks vault.charge.accept)
 ```
 
-✅ **Solución:**
+✅ **Solution:**
 ```
 /lp group default permission set vault.charge.accept true
 /lp group default permission set vault.charge.request true
@@ -182,114 +182,114 @@ ChargeRequest id=12345
 
 ---
 
-## 4. ❌ Colores no renderizan en billetes (§6 no se ve)
+## 4. ❌ Colors do not render on notes (§6 not visible)
 
-**Síntoma:** El billete físico muestra `§6$1,500` literal en vez de color dorado.
+**Symptom:** The physical note shows literal `§6$1,500` instead of gold color.
 
-**Causa típica:** Se usa `economy.format()` solo, sin `colorize()` previo al render.
+**Typical cause:** Only `economy.format()` is used, without `colorize()` before rendering.
 
 ```java
-// ❌ MAL - sin colorize
+// ❌ WRONG - without colorize
 meta.setLore(List.of(economy.format(amount)));
 
-// ✅ BIEN - colorize recorre § y ChatColor.translateAlternate
+// ✅ CORRECT - colorize iterates § and ChatColor.translateAlternate
 String loreLine = colorize(economy.format(amount));
 meta.setLore(List.of(loreLine));
 ```
 
-Si tocas plugins terceros (Skript, DeluxeMenus):
+If you touch third-party plugins (Skript, DeluxeMenus):
 
 ```skript
-# Skript - usa %colored_{expr}%
+# Skript - use %colored_{expr}%
 set lore of item to "&6%colored_formatted balance of player%"
 ```
 
 ```yaml
-# DeluxeMenus - color por default OK pero si hay RAW:
+# DeluxeMenus - color by default OK but if RAW:
 lore:
   - "color: '&6%vault_balance_formatted%'"
 ```
 
-Check rápido:
+Quick check:
 ```
 /vault debug note test-sample
-→ Devuelve el lore exacto con § visibles.
+→ Returns the exact lore with visible §.
 ```
 
 ---
 
-## 5. ❌ Textos pegados al prefix [Vault]
+## 5. ❌ Text stuck to [Vault] prefix
 
-**Síntoma:** En el chat sale `[Vault]Tu mensaje` en vez de `[Vault] Tu mensaje` (falta un espacio).
+**Symptom:** In chat it shows `[Vault]Your message` instead of `[Vault] Your message` (missing a space).
 
-**Causa:** Concatenación manual de prefix.
+**Cause:** Manual prefix concatenation.
 
 ```java
-// ❌ MAL - concat sin espacio
-player.sendMessage("[Vault] " + mensaje);  // parece ok
-// PERO si alguien cambia messages.prefix = "[Vault]" sin trailing → choca
+// ❌ WRONG - concat without space
+player.sendMessage("[Vault] " + message);  // looks ok
+// BUT if someone changes messages.prefix = "[Vault]" without trailing → collides
 
-// Más MAL:
+// Even WRONGER:
 String prefix = plugin.getConfig().getString("prefix");
-player.sendMessage(prefix + mensaje);      // Pega el texto.
+player.sendMessage(prefix + message);      // Sticks the text.
 ```
 
-✅ **Usa siempre `Messages.prefixed()`:**
+✅ **Always use `Messages.prefixed()`:**
 
 ```java
 @Inject Messages messages;
 
-// ✅ BIEN - garantiza "prefix + ' ' + body"
+// ✅ CORRECT - guarantees "prefix + ' ' + body"
 player.sendMessage(messages.prefixed("cmd.pay.success", amount, target));
 ```
 
-`messages.prefixed()` internamente:
+`messages.prefixed()` internally:
 ```java
 return prefix + " " + format(key, args);
 ```
 
-Si desarrollas addons, usa:
+If you develop addons, use:
 ```java
-VaultPlugin.getInstance().getMessages().prefixed("mi.key");
+VaultPlugin.getInstance().getMessages().prefixed("my.key");
 ```
 
 ---
 
-## Diagrama de flujo para soporte
+## Support Flow Diagram
 
 ```
-Usuario reporta bug
+User reports bug
   │
-  ├─ /vault admin info  → confirmar versión 2.1.0, provider, storage
+  ├─ /vault admin info  → confirm version 2.1.0, provider, storage
   │
-  ├─ /vault debug pastebin  → sube logs/config/locale
+  ├─ /vault debug pastebin  → upload logs/config/locale
   │
-  ├─ Síntoma = billete inválido    → §1
-  ├─ Síntoma = balance perdido     → §2
-  ├─ Síntoma = pago offline        → §3
-  ├─ Síntoma = colores §           → §4
-  └─ Síntoma = prefix pegado       → §5
+  ├─ Symptom = invalid note    → §1
+  ├─ Symptom = lost balance     → §2
+  ├─ Symptom = offline payment  → §3
+  ├─ Symptom = § colors         → §4
+  └─ Symptom = stuck prefix     → §5
 ```
 
-## Comandos de diagnóstico
+## Diagnostic Commands
 
 ```
-/vault admin info         → Resumen estado
+/vault admin info         → Status summary
 /vault admin storage      → MySQL/YAML status + dirty
-/vault verify             → 9 checks automáticos
-/vault debug pastebin     → Sube logs a dpaste
-/vault flush now          → Forzar escritura
-/vault restore list       → Snapshots disponibles
-/vault notes migrate      → Migración billetes
-/vault pending list       → Pagos pendientes
+/vault verify             → 9 automatic checks
+/vault debug pastebin     → Upload logs to dpaste
+/vault flush now          → Force write
+/vault restore list       → Available snapshots
+/vault notes migrate      → Notes migration
+/vault pending list       → Pending payments
 ```
 
-## Checklist rápido cierre ticket
+## Quick Ticket Closure Checklist
 
-- [ ] Versión del plugin (2.1.0 legacy o modern)
-- [ ] Java 17 / 21 (según perfil)
+- [ ] Plugin version (2.1.0 legacy or modern)
+- [ ] Java 17 / 21 (according to profile)
 - [ ] `/vault verify` 9/9 passed
-- [ ] Log con nivel DEBUG en `config.yml → logger: DEBUG`
-- [ ] Config `storage:` y `hmac:`
-- [ ] Output de `/vault admin storage`
-- [ ] Idioma activo y contenido de `messages_xx.yml` labels billetes
+- [ ] Log with DEBUG level in `config.yml → logger: DEBUG`
+- [ ] `storage:` and `hmac:` config
+- [ ] Output of `/vault admin storage`
+- [ ] Active language and content of `messages_xx.yml` note labels

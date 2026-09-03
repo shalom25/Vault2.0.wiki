@@ -1,70 +1,70 @@
 ---
 title: Support
-description: Cómo obtener ayuda para Vault 2.1.0: Discord oficial, issues en GitHub / Modrinth y antes de reportar.
+description: How to get help for Vault 2.1.0: official Discord, GitHub / Modrinth issues, and what to do before reporting.
 ---
 
-# Support & Contacto
+# Support & Contact
 
-## Antes de reportar un bug
+## Before Reporting a Bug
 
-1. Ejecuta `/vault verify` – deben pasar los **9 checks** ✓.
-2. Lee la guía **[Troubleshooting](/other/troubleshooting)** – el 80% de casos están ahí.
-3. Asegúrate de usar la **última versión** de Modrinth (ID `rj9SgaYL`).
-4. Actualiza dependencias: LuckPerms, PlaceholderAPI, SkinsRestorer a su build estable.
-5. Haz `/vault debug pastebin` y guarda el link.
+1. Run `/vault verify` – all **9 checks** must pass ✓.
+2. Read the **[Troubleshooting](/other/troubleshooting)** guide – 80% of cases are covered there.
+3. Make sure you're using the **latest version** from Modrinth (ID `rj9SgaYL`).
+4. Update dependencies: LuckPerms, PlaceholderAPI, SkinsRestorer to their stable builds.
+5. Run `/vault debug pastebin` and save the link.
 
 ```
 /vault verify
 ---
-✓ 1/9: Vault 2.1.0 cargado (build.abc123)
-✓ 2/9: Storage MySQL activo
-✓ 3/9: HMAC secret configurado (no default)
-✓ 4/9: 11 idiomas cargados (0 missing keys)
+✓ 1/9: Vault 2.1.0 loaded (build.abc123)
+✓ 2/9: MySQL storage active
+✓ 3/9: HMAC secret configured (not default)
+✓ 4/9: 11 languages loaded (0 missing keys)
 ✓ 5/9: SimpleEconomy provider OK
 ✓ 6/9: PlaceholderAPI hooks OK (25/25)
-✓ 7/9: SkinsRestorer (optional) conectado
-✓ 8/9: LuckPerms permissions vault.* cargados
-✓ 9/9: Updater Modrinth reachable
+✓ 7/9: SkinsRestorer (optional) connected
+✓ 8/9: LuckPerms vault.* permissions loaded
+✓ 9/9: Modrinth Updater reachable
 ```
 
-Si 1 o más fallan → arregla lo que dice antes de abrir ticket.
+If 1 or more fail → fix what it says before opening a ticket.
 
-## Canales oficiales
+## Official Channels
 
-| Canal | URL | Tiempo respuesta |
+| Channel | URL | Response Time |
 |---|---|---|
-| 🟢 **Discord** (recomendado) | https://discord.gg/tu-invitacion-vault | 24–72h |
-| 🟡 **Modrinth Issues** | https://modrinth.com/plugin/rj9SgaYL/issues | 3–7 días |
-| 🔴 **GitHub Issues** | https://github.com/tuorg/Vault/issues | Bug reports técnicos |
+| 🟢 **Discord** (recommended) | https://discord.gg/tu-invitacion-vault | 24–72h |
+| 🟡 **Modrinth Issues** | https://modrinth.com/plugin/rj9SgaYL/issues | 3–7 days |
+| 🔴 **GitHub Issues** | https://github.com/tuorg/Vault/issues | Technical bug reports |
 
-### ¿Qué canal usar?
+### Which Channel to Use?
 
-- **Preguntas de uso, configuración, skripts, placeholders** → **Discord** `#support`
-- **Bugs reproducibles** + **crash logs** → **Modrinth Issues**
-- **Pull request / código / arquitectura** → **GitHub Issues**
+- **Usage questions, configuration, skripts, placeholders** → **Discord** `#support`
+- **Reproducible bugs** + **crash logs** → **Modrinth Issues**
+- **Pull request / code / architecture** → **GitHub Issues**
 
 ---
 
-## Reportar un bug (Modrinth / GitHub)
+## Reporting a Bug (Modrinth / GitHub)
 
-Usa esta plantilla para que te ayudemos rápido:
+Use this template so we can help you quickly:
 
 ```markdown
-### Versiones
-- Vault: `2.1.0` (pon build exacto)
+### Versions
+- Vault: `2.1.0` (put exact build)
 - Build: `legacy` (Java 17) / `modern` (Java 21)
-- Server: Paper `1.20.4` (pon tu fork y build)
+- Server: Paper `1.20.4` (put your fork and build)
 - Java: `OpenJDK 17.0.11`
-- Dependencias relevantes:
+- Relevant dependencies:
   - LuckPerms `5.4.102`
   - PlaceholderAPI `2.11.5`
   - SkinsRestorer `15.0.3`
   - Skript `2.8.0`
-  - (otros)
+  - (others)
 
-### Configuración afectada
+### Affected Configuration
 ```yaml
-# Pega la sección relevante de config.yml
+# Paste the relevant section from config.yml
 storage:
   use_mysql: true
   ...
@@ -72,15 +72,15 @@ hmac:
   ...
 ```
 
-### Pasos para reproducir
+### Steps to Reproduce
 1. `/vault note issue 1000 coins`
-2. Cerrar y abrir inventario
-3. Click derecho en el billete → **crash**
+2. Close and open inventory
+3. Right-click the note → **crash**
 
-### Comportamiento esperado
-El billete se canjee y sume 1000 al balance.
+### Expected Behavior
+The note should redeem and add 1000 to the balance.
 
-### Comportamiento actual
+### Actual Behavior
 ```
 [ERROR] Could not pass event PlayerInteractEvent to Vault v2.1.0
 org.bukkit.event.EventException: null
@@ -89,76 +89,76 @@ Caused by: net.milkbowl.vault.services.HMACValidationException
   at ...
 ```
 
-### Output de comandos de debug
-- `/vault verify` → pastebin o texto
+### Debug Command Outputs
+- `/vault verify` → pastebin or text
 - `/vault admin info` →
 - `/vault admin storage` →
 - `/vault debug pastebin` → link
 
-### Adjuntos
-- `latest.log` completo (no recortado)
-- `config.yml` completo (oculta passwords)
-- Captura de pantalla si es GUI / visual
+### Attachments
+- Full `latest.log` (not trimmed)
+- Full `config.yml` (hide passwords)
+- Screenshot if GUI / visual issue
 ```
 
 ---
 
-## Report template (Discord)
+## Report Template (Discord)
 
-Pega esto en `#support`:
+Paste this in `#support`:
 
 ```
-**Plataforma:** Paper 1.20.1
+**Platform:** Paper 1.20.1
 **Vault:** 2.1.0 legacy
 **Java:** 17
-**Dependencias:** LuckPerms, PlaceholderAPI, Skript
+**Dependencies:** LuckPerms, PlaceholderAPI, Skript
 
-Problema:
-> [Vault] HMAC lore mismatch 5 campos vs 3
+Problem:
+> [Vault] HMAC lore mismatch 5 fields vs 3
 
-Ya probé:
+Already tried:
 - /vault verify → 9/9 OK ✅
-- Troubleshooting §1 → hice migrate pero falla
+- Troubleshooting §1 → did migrate but it fails
 
 Logs: https://paste.gg/...
 ```
 
 ---
 
-## SLA y tiempos
+## SLA and Response Times
 
-| Issue | Prioridad | SLA respuesta |
+| Issue | Priority | Response SLA |
 |---|---|---|
-| Crash / pérdida de datos | 🔴 P0 | < 8h hábiles |
-| Billete inválido / dupe | 🟠 P1 | < 24h |
-| Balance inconsistente | 🟠 P1 | < 24h |
-| Placeholder no funciona | 🟡 P2 | 3–5 días |
-| Traducción faltante | 🟢 P3 | Semanal |
-| Feature request | 🔵 Backlog | Sprint a sprint |
+| Crash / data loss | 🔴 P0 | < 8 business hours |
+| Invalid note / dupe | 🟠 P1 | < 24h |
+| Inconsistent balance | 🟠 P1 | < 24h |
+| Placeholder not working | 🟡 P2 | 3–5 days |
+| Missing translation | 🟢 P3 | Weekly |
+| Feature request | 🔵 Backlog | Sprint to sprint |
 
 ---
 
-## Preguntas frecuentes
+## Frequently Asked Questions
 
-**¿Vault 2.1 es compatible con Vault 1.x plugins?**
-Sí. `VaultPlugin.getEconomyProvider()` devuelve la interfaz `Economy` legacy y la `SimpleEconomy` moderna. Tus plugins no notan el cambio.
+**Is Vault 2.1 compatible with Vault 1.x plugins?**
+Yes. `VaultPlugin.getEconomyProvider()` returns the legacy `Economy` interface and the modern `SimpleEconomy`. Your plugins won't notice the change.
 
-**¿Puedo cambiar `hmac.secret` sin romper billetes?**
-Sí, usa `previous_secret` y `migration: true` durante 30 días (Changelog / Contribute).
+**Can I change `hmac.secret` without breaking notes?**
+Yes, use `previous_secret` and `migration: true` for 30 days (Changelog / Contribute).
 
-**¿Vault toca los paquetes net.milkbowl.vault viejos?**
-Sí, los mantiene por compatibilidad binaria, pero el código nuevo va bajo `net.milkbowl.vault.*`.
+**Does Vault touch the old net.milkbowl.vault packages?**
+Yes, they are kept for binary compatibility, but new code goes under `net.milkbowl.vault.*`.
 
 ---
 
-## Security disclosures (critical)
+## Security Disclosures (Critical)
 
-Si encuentras un fallo crítico (duplicar billetes, bypass HMAC, SQL injection, ejecución remota): **NO** abras issue público.
+If you find a critical flaw (duplicate notes, HMAC bypass, SQL injection, remote execution): **DO NOT** open a public issue.
 
-Envía un correo a:
+Send an email to:
 ```
 security [at] vault-economy.dev
 ```
-con PGP key fingerprint publicada en el README. Incluye reproducción paso a paso y parche si lo tienes.
+with the PGP key fingerprint published in the README. Include step-by-step reproduction and a patch if you have one.
 
-Tiempo respuesta **72h** para críticos.
+Response time **72h** for critical issues.

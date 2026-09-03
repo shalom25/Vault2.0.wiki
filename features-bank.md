@@ -1,56 +1,56 @@
 ---
-title: Banco (/vault bank)
-description: Saldo bancario independiente con GUI, depósitos/retiros, interés periódico e impuesto progresivo sobre grandes fortunas.
+title: Bank (/vault bank)
+description: Independent bank balance with GUI, deposits/withdrawals, periodic interest, and progressive tax on large fortunes.
 ---
 
-# Banco (`/vault bank`)
+# Bank (`/vault bank`)
 
-El banco introduce un **segundo saldo independiente** por jugador (almacenado en `bank_balances.yml`) separado del monedero. Los jugadores pueden depositar fondos para generar interés o retirarlos cuando los necesiten.
+The bank introduces a **second independent balance** per player (stored in `bank_balances.yml`) separate from the wallet. Players can deposit funds to generate interest or withdraw them when needed.
 
-## Acceso al banco
+## Accessing the Bank
 
-Se abre desde:
-- **Slot 13 🏦 Banco** del menú principal `/vault` (VaultMenuService.java:79-97, material `GOLD_BLOCK`)
-- Comando `/vault bank`
+Open from:
+- **Slot 13 🏦 Bank** of the main `/vault` menu (VaultMenuService.java:79-97, material `GOLD_BLOCK`)
+- Command `/vault bank`
 
-La GUI la gestiona `BankMenuService` con un inventario de **45 slots**.
+The GUI is managed by `BankMenuService` with a **45-slot** inventory.
 
-## Layout de la GUI
+## GUI Layout
 
-| Slot | Material             | Función                                     |
-|------|----------------------|---------------------------------------------|
-| 10   | Chest                | **Wallet** — Saldo en monedero              |
-| 13   | Ender Chest          | **Bank** — Saldo depositado en banco        |
-| 16   | Beacon               | **Total** — Suma wallet + bank              |
-| 20   | Hopper               | **Deposit** — Flujo de chat para depósito   |
-| 22   | Papel                | **Info** — Resumen interés/impuesto         |
-| 24   | Dispenser/Dropper    | **Withdraw** — Flujo de chat para retiro    |
-| 30-33| Green Stained Glass  | Quick picks **depósito** (10/25/50/75%)     |
-| 39-42| Red Stained Glass    | Quick picks **retiro** (10/25/50/100%)      |
+| Slot    | Material              | Function                                       |
+|---------|-----------------------|------------------------------------------------|
+| 10      | Chest                 | **Wallet** — Balance in wallet                 |
+| 13      | Ender Chest           | **Bank** — Deposited bank balance              |
+| 16      | Beacon                | **Total** — Wallet + Bank sum                  |
+| 20      | Hopper                | **Deposit** — Chat flow for deposit            |
+| 22      | Paper                 | **Info** — Interest/tax summary                |
+| 24      | Dispenser/Dropper     | **Withdraw** — Chat flow for withdrawal        |
+| 30–33   | Green Stained Glass   | **Deposit** quick picks (10/25/50/75%)         |
+| 39–42   | Red Stained Glass     | **Withdraw** quick picks (10/25/50/100%)       |
 
-### Quick picks con Shift ×10
+### Quick Picks with Shift ×10
 
-Los 4 botones de porcentaje se comportan distinto al pulsar **Shift + Click** (BankMenuService.java:270-280):
+The 4 percentage buttons behave differently when pressing **Shift + Click** (BankMenuService.java:270–280):
 
-| Quick pick | Click normal | Shift click |
-|------------|-------------|-------------|
-| QP1 (10%)  | 10% × monto | 100% (10×)  |
-| QP2 (25%)  | 25%         | 250%        |
-| QP3 (50%)  | 50%         | 500%        |
-| QP4 (75/100) | 75% depósito / 100% retiro | Monedero/banco completo |
+| Quick pick        | Normal click  | Shift click                          |
+|-------------------|--------------|--------------------------------------|
+| QP1 (10%)         | 10% × amount | 100% (10×)                           |
+| QP2 (25%)         | 25%          | 250%                                 |
+| QP3 (50%)         | 50%          | 500%                                 |
+| QP4 (75/100)      | 75% deposit / 100% withdrawal | Full wallet / full bank     |
 
-Los quick picks usan `niceRound()` para redondear a múltiplos agradables (5 / 10 / 100 / 1.000 / 10.000 / 100.000 / 1.000.000...).
+Quick picks use `niceRound()` to round to friendly multiples (5 / 10 / 100 / 1,000 / 10,000 / 100,000 / 1,000,000…).
 
-## Transacciones bancarias
+## Bank Transactions
 
-Cada operación registra un `TxType` en el log de transacciones (BankService.java:85-106):
+Each operation records a `TxType` in the transaction log (BankService.java:85–106):
 
-- `BANK_DEPOSIT` — Al depositar: retira del wallet → suma al bank_balance
-- `BANK_WITHDRAW` — Al retirar: resta del bank_balance → ingresa en wallet
+- `BANK_DEPOSIT` — On deposit: withdraws from wallet → adds to bank_balance
+- `BANK_WITHDRAW` — On withdrawal: subtracts from bank_balance → deposits into wallet
 
-El archivo `bank_balances.yml` guarda un mapa `balances.<UUID>: valor` y opcionalmente `teams.<teamId>` para bancos de equipo. Se persiste con `save()` tras cada operación.
+The `bank_balances.yml` file stores a `balances.<UUID>: value` map and optionally `teams.<teamId>` for team banks. It is persisted with `save()` after each operation.
 
-## Configuración interés e impuesto
+## Interest and Tax Configuration
 
 ```yaml
 bank:
@@ -65,16 +65,16 @@ bank:
     percent_per_period: 0.1
 ```
 
-### Interés (`applyInterest`)
+### Interest (`applyInterest`)
 
-Scheduler **asíncrono** (`runTaskTimerAsynchronously`) que aplica `percent_per_period%` sobre el **bank_balance completo** cada `every_minutes` minutos. Registra `TxType.INTEREST` por cada jugador con saldo > 0.
+**Asynchronous** scheduler (`runTaskTimerAsynchronously`) that applies `percent_per_period%` on the **full bank_balance** every `every_minutes` minutes. Records `TxType.INTEREST` for every player with balance > 0.
 
-Si `enabled: false`, no se programa ninguna tarea independientemente del porcentaje.
+If `enabled: false`, no task is scheduled regardless of the percentage value.
 
-### Impuesto progresivo (`applyTax`)
+### Progressive Tax (`applyTax`)
 
-Solo aplica a la **parte del saldo ESTRICTAMENTE POR ENCIMA DEL THRESHOLD**. Ejemplo:
-- threshold = 1.000.000 ; balance = 1.500.000
-- **Se tributa únicamente 500.000 × 0,1% = 500**
+Only applies to the **portion of the balance STRICTLY ABOVE THE THRESHOLD**. Example:
+- threshold = 1,000,000 ; balance = 1,500,000
+- **Only 500,000 is taxed × 0.1% = 500**
 
-Registra `TxType.TAX` y resta del bank_balance.
+Records `TxType.TAX` and subtracts from bank_balance.
