@@ -1,9 +1,6 @@
----
-title: Bank Interest Not Applied
-description: Checklist when players do not receive INTEREST. enabled, percent, every_minutes, balance=0, async scheduler stopped.
----
+--
 
-# FAQ: Bank Interest Disabled / Not Arriving
+# 📉 FAQ: Bank Interest Disabled / Not Arriving
 
 You expected interest to be applied to the bank every hour and it doesn't happen. Here's the checklist in order of probability.
 
