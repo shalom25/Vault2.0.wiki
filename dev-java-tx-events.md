@@ -1,7 +1,4 @@
 ---
-title: Transaction Logs & Events
-description: Record transactions with TransactionLogService and listen to events using TxRecord.Builder and TxType types in Vault 2.1.0.
----
 
 # Transaction Logs & Events
 
