@@ -1,6 +1,6 @@
 ---
 
-# Bank (`/vault bank menu`)
+# Bank
 
 The bank introduces a **second independent balance** per player (stored in `bank_balances.yml`) separate from the wallet. Players can deposit funds to generate interest or withdraw them when needed.
 
@@ -8,7 +8,7 @@ The bank introduces a **second independent balance** per player (stored in `bank
 
 Open from:
 - **Slot 13 🏦 Bank** of the main `/vault` menu (VaultMenuService.java:79-97, material `GOLD_BLOCK`)
-- Command `/vault bank`
+- Command `/vault bank menu`
 
 The GUI is managed by `BankMenuService` with a **45-slot** inventory.
 
