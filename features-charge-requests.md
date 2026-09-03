@@ -1,9 +1,6 @@
 ---
-title: Clickable Charge Requests
-description: Clickable payment requests sent via chat, MySQL or in-memory persistence, and max_on_join limit at login.
----
 
-# Clickable Charge Requests
+# 💳 Clickable Charge Requests
 
 Unlike **direct payment** (sender sends money), the **charge request** (payment request) sends the target a clickable message so that **they** make the payment. Useful for shops, events, or for a newcomer to request money without touching the `/pay` command.
 
