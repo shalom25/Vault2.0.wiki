@@ -1,9 +1,6 @@
 ---
-title: Offline Payments
-description: Pending payment queue for disconnected players with automatic delivery on login, refund commands, and OFFLINE_PAY_* logs.
----
 
-# Offline Payments (`OfflinePayQueueService`)
+# ⏸️ Offline Payments (`OfflinePayQueueService`)
 
 When sending a `/pay <player> <amount>` to a disconnected player and `offline-uuid-fallback: true`, instead of rejecting the operation, **money is deducted from the sender immediately** and the payment stays queued for delivery when the recipient connects.
 
