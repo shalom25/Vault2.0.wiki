@@ -1,6 +1,6 @@
 ---
 
-# 📜 Commands Reference (v2.1.0)
+# 📜 Commands Reference 
 
 All commands registered in `plugin.yml` and their sub-actions implemented in `VaultCommand.java`, `EcoCommand.java`, `BalanceCommand.java`, `PayCommand.java`, and `VaultOpCommand.java`.
 
