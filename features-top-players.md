@@ -1,9 +1,6 @@
 ---
-title: Top Players (/vaultop and /eco top)
-description: Asynchronous ranking of the richest players with configurable cache, threshold-based invalidation, and 10-per-page pagination.
----
 
-# Top Players
+# 📊 Top Players
 
 Three commands access the balance ranking, all backed by `TopCacheService`:
 
