@@ -1,7 +1,4 @@
 ---
-title: Currency Abbreviation
-description: Automatic abbreviation of large balances — decimals, suffix (k/m/b/t), when abbreviation kicks in, thresholds (k=1000, m=1_000_000, etc.) and PlaceholderAPI %vault_eco_balance_short%.
----
 
 # 🔢 Currency Abbreviation
 
