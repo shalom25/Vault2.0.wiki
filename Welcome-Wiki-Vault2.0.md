@@ -1,7 +1,4 @@
 ---
-title: Vault Economy v2.1.0
-description: Complete internal economy system for Spigot/Paper — Bank System, Physical Notes, Multi-currency, MySQL, Loans, PlaceholderAPI, Discord webhooks and 11 languages. Does not require external Vault.jar.
----
 
 # 🏦 Vault Economy v2.1.0
 
