@@ -1,7 +1,4 @@
 ---
-title: Currency Format
-description: Controls how money is displayed — symbol, position (suffix/prefix), space, locale (us, eu, in, ch, fr) and rendered examples. Usage of currency.format() in Java and PlaceholderAPI %vault_balance_formatted%.
----
 
 # 💱 Currency Format
 
