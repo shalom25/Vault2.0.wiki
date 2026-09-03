@@ -1,7 +1,4 @@
 ---
-title: Commands
-description: Complete command table for Vault v2.1.0: /balance, /pay, /vault, /vault bank (balance/deposit/withdraw/top/menu), /vault top, /vaultop, /vault history, /vault withdraw, /vault offlinepay, /vault reload, /vault update, /vault resetbalances, /vault loan, /eco, /loan — with Usage, Permission, Alias and Description.
----
 
 # 📜 Commands Reference (v2.1.0)
 
