@@ -1,4 +1,4 @@
-# Vault v2.1 · Wiki
+# Vault2.0 · Wiki
 
 - 🏠 **[Home](Home)**
 - 🚀 **[First Install](First-Install)**
