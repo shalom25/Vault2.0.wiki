@@ -2,7 +2,7 @@
 
 # 🌍 Languages
 
-Vault v2.1.0 ships with 11 official translation files inside `plugins/Vault/messages/`. The active language is controlled by a single key in `config.yml`.
+Vault 2.0 ships with 11 official translation files inside `plugins/Vault/messages/`. The active language is controlled by a single key in `config.yml`.
 
 ---
 
