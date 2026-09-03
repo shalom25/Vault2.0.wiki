@@ -1,6 +1,6 @@
 ---
 
-# Player-to-Player Payments (`/pay`)
+# 💵 Player-to-Player Payments (`/pay`)
 
 The `/pay` command (alias: `/pagar`) allows transferring money between players either directly or via an interactive GUI menu. It integrates **SkinsRestorer** skins to display custom player heads in the menu.
 
