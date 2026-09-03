@@ -1,7 +1,4 @@
 ---
-title: Support
-description: How to get help for Vault 2.1.0: official Discord, GitHub / Modrinth issues, and what to do before reporting.
----
 
 # Support & Contact
 
