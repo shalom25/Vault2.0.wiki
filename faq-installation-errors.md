@@ -1,9 +1,6 @@
 ---
-title: Installation Errors
-description: Solutions to the most common failures when installing or starting Vault 2.1. Economy error, duplicate plugin, MySQL Hikari, Java version.
----
 
-# FAQ: Installation and Startup Errors
+# 🛠️ FAQ: Installation and Startup Errors
 
 ## 1. `[Vault] ERROR: Could not register Economy — another plugin already did it`
 
