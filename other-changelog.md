@@ -1,7 +1,4 @@
 ---
-title: Changelog v2.1.0
-description: Complete list of new features, fixes, and changes in Vault 2.1.0 compared to the previous version v1.7.1.
----
 
 # Vault Changelog
 
