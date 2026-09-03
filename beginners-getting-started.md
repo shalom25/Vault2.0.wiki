@@ -1,6 +1,6 @@
 ---
 
-# Quick Start Guide
+# 🧑‍🏫 Quick Start Guide
 
 Vault 2.0 is an internal economy plugin compatible with the classic Vault API (**you don't need Vault.jar**). It includes balances, payments, a bank with interest, loans, physical banknotes, player top charts, multi-world and multi-currency support.
 
