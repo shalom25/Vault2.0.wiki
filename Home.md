@@ -1,6 +1,9 @@
 ---
+title: Vault Economy v2.1.0
+description: Complete internal economy system for Spigot/Paper — Bank System, Physical Notes, Multi-currency, MySQL, Loans, PlaceholderAPI, Discord webhooks and 11 languages. Does not require external Vault.jar.
+---
 
-# 🏦 Vault Economy 2.0
+# 🏦 Vault Economy v2.1.0
 
 > Internal Economy provider compatible with the Vault API (net.milkbowl.vault.economy.Economy). Does not require external `Vault.jar`: the plugin exposes its own API and serves as a backend for ShopGUIPlus, Jobs, AureliumSkills and any plugin that depends on Vault.
 
