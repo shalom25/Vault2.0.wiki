@@ -44,5 +44,3 @@ Define secondary currencies (e.g. `gems`) with their own `symbol`, `position`, `
 /vault loan       → Open loans menu
 /vaultop          → Top players (alias of the old /balancetop)
 ```
-
-Next: [First Install →](/wiki/first-install)
