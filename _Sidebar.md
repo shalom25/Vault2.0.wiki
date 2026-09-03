@@ -1,4 +1,4 @@
-# Vault2.0 Â· Wiki
+# Vault2.0 · Wiki
 
 - ðŸ  **
             param($m)
