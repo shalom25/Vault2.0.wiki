@@ -1,11 +1,8 @@
 ---
-title: Skript
-description: Skript compatibility: hooks for pay, add, take and balance management via Vault API v2.1.0.
----
 
 # Skript Compatibility
 
-Vault 2.1.0 includes native hooks with **Skript** (>= 2.7.0) to handle money in your scripts.
+Vault 2.0 includes native hooks with **Skript** (>= 2.7.0) to handle money in your scripts.
 
 ## Requirements
 
