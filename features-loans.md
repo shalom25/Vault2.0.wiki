@@ -1,9 +1,6 @@
 ---
-title: Loans (/loan and /vault loan)
-description: Player loan system with installments, automatic interest, missed payments, and defaulting penalty effects.
----
 
-# Loans (`/loan` and `/vault loan`)
+# 💸 Loans (`/loan` and `/vault loan`)
 
 Allows players to borrow money from the server and repay it in installments. Installment collection runs automatically via the scheduler; continued default marks the loan as `DEFAULTED` and applies penalty effects.
 
