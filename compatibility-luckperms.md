@@ -1,6 +1,6 @@
 ---
 
-# LuckPerms
+# 🛂 LuckPerms
 
 Vault 2.0 integrates natively with **LuckPerms** (>= 5.4) to enable permission-based economy features, group balance multipliers, permission-gated commands, and context-aware transactions.
 
