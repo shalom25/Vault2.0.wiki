@@ -1,9 +1,6 @@
 ---
-title: Transaction Log
-description: Transaction logging system with 24 TxType values, dual file/MySQL DAO, daily JSON logs, and paginated /vault history interface.
----
 
-# Transaction Log
+# 📜 Transaction Log
 
 `TransactionLogService` records every economic operation of the plugin. It uses an asynchronous queue architecture with anti-duplicate support and two persistence backends: **YAML file** (`FileTxDAO`) or **MySQL** (`MySqlTxDAO`).
 
