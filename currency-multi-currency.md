@@ -1,7 +1,4 @@
 ---
-title: Multi-currency
-description: Configure multiple currencies (default + gems + tokens) in Vault v2.1.0 — inheritance of symbol/position/space/locale/abbreviate, default currency order, and real examples with /vault withdraw, /eco give commands and multi-currency PlaceholderAPI.
----
 
 # 💎 Multi-currency (v2.1+)
 
