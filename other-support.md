@@ -66,12 +66,6 @@ Caused by: net.milkbowl.vault.services.HMACValidationException
   at ...
 ```
 
-### Debug Command Outputs
-- `/vault verify` → pastebin or text
-- `/vault admin info` →
-- `/vault admin storage` →
-- `/vault debug pastebin` → link
-
 ### Attachments
 - Full `latest.log` (not trimmed)
 - Full `config.yml` (hide passwords)
@@ -94,7 +88,6 @@ Problem:
 > [Vault] HMAC lore mismatch 5 fields vs 3
 
 Already tried:
-- /vault verify → 9/9 OK ✅
 - Troubleshooting §1 → did migrate but it fails
 
 Logs: https://paste.gg/...
@@ -117,7 +110,7 @@ Logs: https://paste.gg/...
 
 ## Frequently Asked Questions
 
-**Is Vault 2.1 compatible with Vault 1.x plugins?**
+**Is Vault 2.0 compatible with Vault 1.x plugins?**
 Yes. `VaultPlugin.getEconomyProvider()` returns the legacy `Economy` interface and the modern `SimpleEconomy`. Your plugins won't notice the change.
 
 **Can I change `hmac.secret` without breaking notes?**
