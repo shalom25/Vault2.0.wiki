@@ -1,11 +1,9 @@
 ---
-
-
 > Internal Economy provider compatible with the Vault API (net.milkbowl.vault.economy.Economy). Does not require external `Vault.jar`: the plugin exposes its own API and serves as a backend for ShopGUIPlus, Jobs, AureliumSkills and any plugin that depends on Vault.
 
 ---
 
-# Home
+# Welcome wiki vault2.0
 ## ✨ Feature Cards
 
 ### 💼 Bank System
