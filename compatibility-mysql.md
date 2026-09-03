@@ -1,11 +1,8 @@
 ---
-title: MySQL
-description: MySQL storage configuration in Vault 2.1.0: vault_balances, vault_world_balances, vault_charge_requests tables, connection pool, and asynchronous operations.
----
 
-# MySQL (Storage)
+# 🗄️ MySQL (Storage)
 
-Vault 2.1.0 supports MySQL storage with a HikariCP connection pool and 100% asynchronous operations.
+Vault 2.0 supports MySQL storage with a HikariCP connection pool and 100% asynchronous operations.
 
 ## Enable MySQL
 
