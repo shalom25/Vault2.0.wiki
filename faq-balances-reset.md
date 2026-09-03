@@ -1,9 +1,6 @@
 ---
-title: Balances Appear Reset to 0
-description: Causes of why balances disappear: messy reload, storage backend change, default currency, offline vs online UUIDs.
----
 
-# FAQ: Balances Appear Reset to 0
+# 🧨 FAQ: Balances Appear Reset to 0
 
 When a `/balance` suddenly returns `0 $`, it's usually one of these 5 causes (from most to least frequent).
 
