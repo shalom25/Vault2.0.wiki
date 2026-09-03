@@ -1,7 +1,4 @@
 ---
-title: First Install
-description: Requirements (Java 17/21, Spigot 1.8.8+), step-by-step installation, JAR placement, first boot, PlaceholderAPI and MySQL checks.
----
 
 # 🚀 First Install
 
