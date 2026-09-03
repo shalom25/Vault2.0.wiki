@@ -1,0 +1,1 @@
+d:\trae_projects\vault\wiki\compatibility\luckperms.md
