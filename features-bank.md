@@ -1,7 +1,4 @@
 ---
-title: Bank (/vault bank)
-description: Independent bank balance with GUI, deposits/withdrawals, periodic interest, and progressive tax on large fortunes.
----
 
 # Bank (`/vault bank`)
 
