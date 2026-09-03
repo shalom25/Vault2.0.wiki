@@ -1,6 +1,6 @@
 ---
 
-# ⚙️ Config Reference (v2.1.0)
+# ⚙️ Config Reference
 
 We examine **every single key** in `src/main/resources/config.yml:4-206`. Each entry shows:
 
