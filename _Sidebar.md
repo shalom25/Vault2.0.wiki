@@ -1,98 +1,94 @@
-# Vault2.0 · Wiki
+# Vault v2.1 · Wiki
 
-- ðŸ  **
-            param($m)
-            $hh = $m.Groups[3].Value
-            return "[Home](Home.md$hh)"
-        **
-- ðŸš€ **[First Install](First-Install.md)**
+- 🏠 **[Home](Home.md)**
+- 🚀 **[First Install](First-Install.md)**
 
 ---
 
-## ðŸ†” For Beginners
+## 🆔 For Beginners
 
-- [Getting Started](Beginners-Getting-Started.md)
-- [Basic FAQ](Beginners-Faq-Basics.md)
-
----
-
-## ðŸ’µ Currency & Format
-
-- [Formats and Localization](Currency-Format.md)
-- [Multi-currency](Currency-Multi-Currency.md)
-- [Abbreviation (k / M / B / T)](Currency-Abbreviation.md)
+- 🧑‍🏫 [Getting Started](Beginners-Getting-Started.md)
+- ❓ [Basic FAQ](Beginners-Faq-Basics.md)
 
 ---
 
-## âŒ¨ï¸ Commands & Permissions
+## 💵 Currency & Format
 
-- [Complete Command List](Commands.md)
-- [Complete Permission List](Permissions.md)
-- [config.yml Reference](Config-Reference.md)
-- [Supported Languages](Languages.md)
-- [Modrinth Updates](Updater.md)
+- 🌎 [Formats and Localization](Currency-Format.md)
+- 💱 [Multi-currency](Currency-Multi-Currency.md)
+- 🔢 [Abbreviation (k / M / B / T)](Currency-Abbreviation.md)
 
 ---
 
-## ðŸ“¦ Economic Features
+## ⌨️ Commands & Permissions
 
-- ðŸ’° **[Player-to-Player Payments](Features-Player-Pay.md)**
-- ðŸ¦ **[Bank System](Features-Bank.md)** *(Interest / Tax / GUI Quick Picks)*
-- ðŸ’µ **[Physical Notes](Features-Physical-Notes.md)** *(HMAC-SHA256 anti-dupe, PDC + lore fallback)*
-- ðŸ¦ **[Loans](Features-Loans.md)** *(Installments, late penalties)*
-- ðŸ“œ **[Transaction History](Features-Transactions.md)** *(45-slot GUI + daily JSON + MySQL)*
-- ðŸ“Š **[Top Players](Features-Top-Players.md)** *(Async cache)*
-- â¸ï¸ **[Offline Payments](Features-Offline-Pay.md)** *(Claim when they connect)*
-- ðŸ’³ **[Charges / Payment Requests](Features-Charge-Requests.md)**
-- ðŸ”” **[Discord Webhook](Features-Discord-Webhook.md)** *(Alerts in 11 languages)*
+- 📋 [Complete Command List](Commands.md)
+- 🛡️ [Complete Permission List](Permissions.md)
+- ⚙️ [config.yml Reference](Config-Reference.md)
+- 🌐 [Supported Languages](Languages.md)
+- 🆕 [Modrinth Updates](Updater.md)
 
 ---
 
-## â“ FAQ & Troubleshooting
+## 📦 Economic Features
 
-- [Installation Errors](Faq-Installation-Errors.md)
-- [Players Can't Pay](Faq-Players-Cant-Pay.md)
-- [Balances Wiped on Restart](Faq-Balances-Reset.md)
-- [Bank Doesn't Pay Interest](Faq-Bank-Interest-Disabled.md)
-- [Invalid / Expired Notes](Faq-Physical-Note-Invalid.md)
-- [**Complete Step-by-Step Troubleshooting**](Other-Troubleshooting.md)
-
----
-
-## ðŸŒ Multi-world
-
-- [Separate Balances Per World](Multiworld-World-Balances.md)
-- [Migration from EssentialsX](Multiworld-Migration-Essentials.md)
+- 💰 **[Player-to-Player Payments](Features-Player-Pay.md)**
+- 🏦 **[Bank System](Features-Bank.md)** *(Interest / Tax / GUI Quick Picks)*
+- 💵 **[Physical Notes](Features-Physical-Notes.md)** *(HMAC-SHA256 anti-dupe, PDC + lore fallback)*
+- 💸 **[Loans](Features-Loans.md)** *(Installments, late penalties)*
+- 📜 **[Transaction History](Features-Transactions.md)** *(45-slot GUI + daily JSON + MySQL)*
+- 📊 **[Top Players](Features-Top-Players.md)** *(Async cache)*
+- ⏸️ **[Offline Payments](Features-Offline-Pay.md)** *(Claim when they connect)*
+- 💳 **[Charges / Payment Requests](Features-Charge-Requests.md)**
+- 🔔 **[Discord Webhook](Features-Discord-Webhook.md)** *(Alerts in 11 languages)*
 
 ---
 
-## ðŸ¤ Compatibility
+## ❓ FAQ & Troubleshooting
 
-- [PlaceholderAPI (25+ placeholders)](Compatibility-Placeholders.md)
-- [SkinsRestorer Â· GUI Heads](Compatibility-Skinsrestorer.md)
-- [LuckPerms](Compatibility-Luckperms.md)
-- [MySQL / HikariCP](Compatibility-Mysql.md)
-
----
-
-## ðŸ§© Scripting & Integration
-
-- [Placeholders Â· scoreboard / tab examples](Scripting-Placeholders.md)
+- 🛠️ [Installation Errors](Faq-Installation-Errors.md)
+- 🚫 [Players Can't Pay](Faq-Players-Cant-Pay.md)
+- 🧨 [Balances Wiped on Restart](Faq-Balances-Reset.md)
+- 📉 [Bank Doesn't Pay Interest](Faq-Bank-Interest-Disabled.md)
+- 🧾 [Invalid / Expired Notes](Faq-Physical-Note-Invalid.md)
+- 🩺 **[Complete Step-by-Step Troubleshooting](Other-Troubleshooting.md)**
 
 ---
 
-## ðŸ‘©â€ðŸ’» Developers
+## 🌐 Multi-world
+
+- 🗺️ [Separate Balances Per World](Multiworld-World-Balances.md)
+- 🚚 [Migration from EssentialsX](Multiworld-Migration-Essentials.md)
+
+---
+
+## 🤝 Compatibility
+
+- 🎭 [PlaceholderAPI (25+ placeholders)](Compatibility-Placeholders.md)
+- 👤 [SkinsRestorer · GUI Heads](Compatibility-Skinsrestorer.md)
+- 🛂 [LuckPerms](Compatibility-Luckperms.md)
+- 🗄️ [MySQL / HikariCP](Compatibility-Mysql.md)
+
+---
+
+## 🧩 Scripting & Integration
+
+- 🧪 [Placeholders · scoreboard / tab examples](Scripting-Placeholders.md)
+
+---
+
+## 👩‍💻 Developers
 
 - **Java API**
-  - [Getting Started](Dev-Java-Getting-Started.md)
-  - [Events and Transactions](Dev-Java-Tx-Events.md)
-  - [SimpleEconomy Hooks](Dev-Java-Simple-Economy-Hooks.md)
-- [Skript](Dev-Skript.md)
-- [Contribute Â· Dual Maven Build](Dev-Contribute.md)
+  - 🎬 [Getting Started](Dev-Java-Getting-Started.md)
+  - 📡 [Events and Transactions](Dev-Java-Tx-Events.md)
+  - 🔌 [SimpleEconomy Hooks](Dev-Java-Simple-Economy-Hooks.md)
+- 📜 [Skript](Dev-Skript.md)
+- 🧰 [Contribute · Dual Maven Build](Dev-Contribute.md)
 
 ---
 
-## ðŸ§° Other
+## 🧰 Other
 
-- [ðŸ“ Changelog v2.1.0](Other-Changelog.md)
-- [ðŸ›Ÿ Support](Other-Support.md)
+- 📝 [Changelog v2.1.0](Other-Changelog.md)
+- 🛟 [Support](Other-Support.md)
