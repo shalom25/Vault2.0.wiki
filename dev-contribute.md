@@ -1,9 +1,6 @@
 ---
-title: Contribute
-description: Maven setup, legacy/modern profiles (Java 17/21), i18n rules for 11 languages, prefix + space rule, HMAC notes.
----
 
-# Contributing to Vault 2.1.0
+# Contributing to Vault 2.0
 
 Guide for developers who want to contribute to the project.
 
