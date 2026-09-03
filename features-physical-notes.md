@@ -1,9 +1,6 @@
 ---
-title: Physical Notes
-description: Withdraw money as PAPER items with HMAC-SHA256 anti-duplicate cryptographic signature. PersistentDataContainer support 1.14+ and legacy lore.
----
 
-# Physical Notes (`/vault withdraw`)
+# 💵 Physical Notes (`/vault withdraw`)
 
 Converts digital balance into **redeemable physical paper items**. Each note carries an **HMAC-SHA256 signature** that makes duplication via NBT / external plugins infeasible.
 
