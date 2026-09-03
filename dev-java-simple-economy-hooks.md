@@ -1,11 +1,8 @@
 ---
-title: SimpleEconomy Hooks
-description: How to get the EconomyProvider from VaultPlugin and perform instanceof checks against SimpleEconomy to detect the modern v2 API.
----
 
 # SimpleEconomy Hooks
 
-How to integrate your plugin with Vault 2.1.0's native API by directly accessing the provider via `VaultPlugin.getEconomyProvider()`.
+How to integrate your plugin with Vault 2.0's native API by directly accessing the provider via `VaultPlugin.getEconomyProvider()`.
 
 ## Get the Provider from VaultPlugin
 
