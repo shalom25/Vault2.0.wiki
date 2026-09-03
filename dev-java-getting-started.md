@@ -1,11 +1,8 @@
 ---
-title: Java Getting Started
-description: First steps with Vault 2.1.0 SimpleEconomy API: getBalance, depositPlayer, withdrawPlayer, format, and getDefaultCurrencyId.
----
 
 # Java: Getting Started (SimpleEconomy)
 
-Quick guide to integrate Vault 2.1.0 into your plugin using the modern **SimpleEconomy** interface.
+Quick guide to integrate Vault 2.0 into your plugin using the modern **SimpleEconomy** interface.
 
 ## Add Vault to plugin.yml
 
