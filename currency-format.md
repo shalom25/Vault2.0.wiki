@@ -2,7 +2,7 @@
 
 # 💱 Currency Format
 
-Vault v2.0 uses 4 keys to build the formatted string the player sees: `currency.symbol`, `currency.position`, `currency.space` and `currency.locale`. Both the legacy API `economy.format(double)` and the Placeholders `%vault_balance_formatted%` respect these 4 keys.
+Vault 2.0 uses 4 keys to build the formatted string the player sees: `currency.symbol`, `currency.position`, `currency.space` and `currency.locale`. Both the legacy API `economy.format(double)` and the Placeholders `%vault_balance_formatted%` respect these 4 keys.
 
 ---
 
