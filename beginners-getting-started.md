@@ -1,7 +1,4 @@
 ---
-title: Quick Start Guide
-description: First steps with Vault 2.1. Installation, basic commands /balance /pay /eco and folder structure.
----
 
 # Quick Start Guide
 
