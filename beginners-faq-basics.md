@@ -1,6 +1,6 @@
 ---
 
-# FAQ: Basic Concepts
+# ❓ FAQ: Basic Concepts
 
 ## Do I need the classic Vault plugin (`Vault.jar`)?
 
