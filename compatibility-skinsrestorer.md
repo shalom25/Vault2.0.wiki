@@ -1,9 +1,6 @@
 ---
-title: SkinsRestorer
-description: Integration with SkinsRestorer to display player-skull heads in the payment menu (/pay), with premium and non-premium support.
----
 
-# SkinsRestorer
+# 👤 SkinsRestorer
 
 Vault 2.1.0 natively integrates with SkinsRestorer to render player heads with their real skin in the /pay GUI menu.
 
