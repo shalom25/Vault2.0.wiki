@@ -1,9 +1,6 @@
 ---
-title: Migration from Essentials
-description: Import Essentials balances from /plugins/Essentials/userdata/*.yml. Merge/replace modes, hidden internal marker.
----
 
-# Essentials → Vault Migration
+# 🚚 Essentials → Vault Migration
 
 If your server was previously using **Essentials Economy**, you can transfer all balances to Vault with a single operation. `EssentialsImportService` reads the `Essentials/userdata/<uuid>.yml` files directly.
 
