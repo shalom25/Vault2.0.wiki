@@ -1,7 +1,4 @@
 ---
-title: Beginner Basics FAQ
-description: Frequently asked questions when installing Vault 2.1 for the first time: currency, MySQL, Vault.jar, permissions.
----
 
 # FAQ: Basic Concepts
 
