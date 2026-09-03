@@ -33,14 +33,14 @@
 ## 📦 Economic Features
 
 - 💰 **[Player-to-Player Payments](Features-Player-Pay)**
-- 🏦 **[Bank System](Features-Bank)** *(Interest / Tax / GUI Quick Picks)*
-- 💵 **[Physical Notes](Features-Physical-Notes)** *(HMAC-SHA256 anti-dupe, PDC + lore fallback)*
-- 💸 **[Loans](Features-Loans)** *(Installments, late penalties)*
-- 📜 **[Transaction History](Features-Transactions)** *(45-slot GUI + daily JSON + MySQL)*
-- 📊 **[Top Players](Features-Top-Players)** *(Async cache)*
-- ⏸️ **[Offline Payments](Features-Offline-Pay)** *(Claim when they connect)*
+- 🏦 **[Bank System](Features-Bank)**
+- 💵 **[Physical Notes](Features-Physical-Notes)**
+- 💸 **[Loans](Features-Loans)**
+- 📜 **[Transaction History](Features-Transactions)**
+- 📊 **[Top Players](Features-Top-Players)**
+- ⏸️ **[Offline Payments](Features-Offline-Pay)**
 - 💳 **[Charges / Payment Requests](Features-Charge-Requests)**
-- 🔔 **[Discord Webhook](Features-Discord-Webhook)** *(Alerts in 11 languages)*
+- 🔔 **[Discord Webhook](Features-Discord-Webhook)**
 
 ---
 
