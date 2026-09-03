@@ -1,9 +1,6 @@
 ---
-title: Discord Webhook
-description: Discord notifications without external libraries using java.net.http.HttpClient. Alerts for large transactions, anti-dupe, and persistence failures.
----
 
-# Discord Webhook Notifier
+# 🔔 Discord Webhook Notifier
 
 `DiscordWebhookNotifier` sends embedded alerts to a Discord channel when relevant events occur. All using the standard **`java.net.http.HttpClient` (Java 11+)** API — no JDA, no OkHttp, no external dependencies.
 
