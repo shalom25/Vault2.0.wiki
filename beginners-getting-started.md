@@ -6,7 +6,7 @@ Vault 2.1 is an internal economy plugin compatible with the classic Vault API (*
 
 ## 1. Installation
 
-1. **Download** `vault-2.1.0-java17.jar` (or `java21.jar` if your server uses Java 21)
+1. **Download** `vault-java17.jar` (or `java21.jar` if your server uses Java 21)
 2. Place it in your server's `plugins/` folder
 3. Restart the server
 4. Check the console — you should see:
