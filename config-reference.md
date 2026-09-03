@@ -1,7 +1,4 @@
 ---
-title: Config Reference
-description: Exhaustive breakdown of Vault v2.1.0's config.yml — every key with its type, default value, detailed explanation, and related source code. Covers language, currency.*, storage, currencies, top.*, bank (interest+tax), discord.*, world_balances, import.essentials, offline-uuid-fallback, update_check*, pay_menu, pay_pending, pay_limits and loans.* (defaulted_effects).
----
 
 # ⚙️ Config Reference (v2.1.0)
 
