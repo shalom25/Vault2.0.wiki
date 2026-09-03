@@ -1,6 +1,6 @@
 ---
 
-# 🔐 Permissions Reference (v2.1.0)
+# 🔐 Permissions Reference
 
 All permissions exactly as declared in `src/main/resources/plugin.yml:34-94`. `default:` values per Bukkit: `true` (everyone), `false` (nobody), `op` (operators only), `not op`.
 
