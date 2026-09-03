@@ -1,9 +1,6 @@
 ---
-title: Scripting Placeholders
-description: Quick reference of placeholders with practical examples for scoreboards, tablists, NPCs and scripts.
----
 
-# Scripting Placeholders
+# 🧪 Scripting Placeholders
 
 Quick reference of placeholders to integrate Vault 2.1.0 into scoreboard, tab, NPC and script plugins.
 
